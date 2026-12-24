@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pharos">
+  <title>Pharos</title>
+  <g fill="#F2A900" opacity="0.38">
+    <path d="M27 20 L3 11 L3 29 Z"/>
+    <path d="M37 20 L61 11 L61 29 Z"/>
+  </g>
+  <path d="M32 6 L38 14 H26 Z" fill="#F4F1EA"/>
+  <rect x="27" y="14" width="10" height="9" rx="1.5" fill="#F2A900"/>
+  <rect x="24" y="23" width="16" height="3.2" rx="1" fill="#F4F1EA"/>
+  <path d="M26.5 26.2 H37.5 L41 56 H23 Z" fill="#F4F1EA"/>
+  <path d="M25.6 36 H38.4 L38.9 41 H25.1 Z" fill="#0B2545"/>
+  <rect x="19" y="56" width="26" height="3.6" rx="1.2" fill="#F4F1EA"/>
+</svg>

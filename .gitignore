@@ -1,0 +1,11 @@
+.remember/
+node_modules/
+.output/
+dist/
+.nitro/
+.tanstack/
+tests/.cache/
+test-results/
+playwright-report/
+.env
+.docs-site/

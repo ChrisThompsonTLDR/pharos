@@ -1,0 +1,9 @@
+**/node_modules
+.git
+.output
+**/.claude
+**/.remember
+.env
+**/.env
+secrets
+tests/.cache

@@ -1,0 +1,63 @@
+{
+  "name": "pharos",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs",
+    "check": "node scripts/check.ts",
+    "lint": "biome check .",
+    "test": "scripts/test --all --suite unit",
+    "docs:build": "node scripts/build-docs.ts",
+    "check:tailwind-plus": "node scripts/check-no-tailwind-plus.ts",
+    "typecheck": "tsc --noEmit",
+    "check:contrast": "node scripts/check-contrast.ts",
+    "test:shell": "scripts/test --all --suite shell",
+    "test:shell:browser": "scripts/test --all --suite shell-browser",
+    "test:store": "scripts/test --all --suite store",
+    "test:contract": "scripts/test --all --suite contract",
+    "test:e2e": "scripts/test --all --suite e2e",
+    "acceptance:data": "node tests/acceptance/generate.ts",
+    "acceptance:sweep": "scripts/test --all --suite acceptance",
+    "acceptance:verdict": "node tests/acceptance/verdict-cli.ts"
+  },
+  "dependencies": {
+    "@dbos-inc/dbos-sdk": "5.9.0",
+    "@node-rs/argon2": "2.2.2",
+    "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-start": "1.169.7",
+    "dbos-sdk-v5-6": "npm:@dbos-inc/dbos-sdk@5.6.0",
+    "dbos-sdk-v5-7": "npm:@dbos-inc/dbos-sdk@5.7.0",
+    "jose": "6.2.18",
+    "lucide-react": "1.78.0",
+    "nitro": "3.0.261103-rc",
+    "node-pg-migrate": "9.0.1",
+    "openid-client": "6.9.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.6",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "marked": "18.4.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  }
+}

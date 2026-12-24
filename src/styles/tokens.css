@@ -1,0 +1,109 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --border: #d5d9e0;
+  --control: #7a8394;
+  --text: #14181f;
+  --muted: #5a6475;
+  --accent: #2748d6;
+  --focus: #2748d6;
+  --accent-soft: #e3e9ff;
+  --danger: #b3261e;
+  --ok: #16653a;
+  --warn: #8a5a00;
+  --info: #0b5f8a;
+  --idle: #4a5568;
+  --radius: 6px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0f1218;
+    --surface: #171b24;
+    --surface-2: #1f2430;
+    --border: #2d3342;
+    --control: #7d879b;
+    --text: #e8ebf2;
+    --muted: #9aa4b8;
+    --accent: #8aa2ff;
+    --focus: #8aa2ff;
+    --accent-soft: #222c55;
+    --danger: #ff8a80;
+    --ok: #6fd49a;
+    --warn: #f2c35a;
+    --info: #6cc4ee;
+    --idle: #a9b4c8;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-control: var(--control);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-focus: var(--focus);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+  --color-idle: var(--idle);
+  --radius-ui: var(--radius);
+  --font-sans: var(--font);
+  --font-mono: var(--mono);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin-slow 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button:not(:disabled):where([class*="border-line"]),
+a:where([class*="border-line"]) {
+  border-color: var(--control);
+}
+
+button:disabled {
+  opacity: 1;
+  color: var(--muted);
+  border-style: dashed;
+}
+
+table .font-mono,
+:where(td, th, dd).font-mono,
+.nowrap-token {
+  white-space: nowrap;
+}

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharos: a self-hosted web UI for DBOS Transact workflows</title>
+<meta name="description" content="Pharos is a self-hosted, MIT-licensed web UI to see and control DBOS Transact workflows: step timelines, queues, schedules, bulk actions and an audit log. An independent project.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/pharos-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="nav">
+  <div class="container nav-row">
+    <a class="brand" href="#top" aria-label="Pharos, home">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="img/pharos-mark-dark.svg">
+        <img src="img/pharos-mark.svg" alt="" width="32" height="32">
+      </picture>
+      <span class="wordmark">Pharos</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="nav-links">
+        <li><a href="#what">What it does</a></li>
+        <li><a href="#safe">Safety</a></li>
+        <li><a href="#run">Run it</a></li>
+        <li><a href="docs/">Docs</a></li>
+        <li><a href="https://github.com/christhompsontldr/pharos">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1>Every DBOS workflow, in one view.</h1>
+      <p class="lead">A self-hosted web UI to see and control DBOS Transact workflows.</p>
+      <p class="actions">
+        <a class="button button-primary" href="docs/">Read the docs</a>
+        <a class="button button-secondary" href="#run">Quick start</a>
+      </p>
+    </div>
+    <div class="hero-mark">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="img/pharos-mark-dark.svg">
+        <img src="img/pharos-mark.svg" alt="Pharos, a lighthouse with two beams of light" width="420" height="420">
+      </picture>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="screens">
+  <div class="container">
+    <h2>The app, as it runs</h2>
+    <p class="section-note">Screenshots of Pharos on a fixture database made for testing.</p>
+    <div class="gallery">
+      <figure>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="img/workflows-dark-1440.png">
+          <img src="img/workflows-light-1440.png" alt="The Workflows screen: a filter rail with status and queue counts, a list of workflows with status badges, and a detail pane showing the step timeline of a finished process_order workflow." width="1440" height="900">
+        </picture>
+        <figcaption>Workflows, with the detail pane open on a step timeline.</figcaption>
+      </figure>
+      <div class="gallery-grid">
+        <figure>
+          <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="img/queues-dark-1440.png">
+          <img src="img/queues-light-1440.png" alt="The Queues screen: a table of seven queues with concurrency, polling interval, rate limit and live depth, and buttons to enqueue or delete." width="1440" height="520" loading="lazy">
+        </picture>
+          <figcaption>Queues, with live depth.</figcaption>
+        </figure>
+        <figure>
+          <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="img/schedules-dark-1440.png">
+          <img src="img/schedules-light-1440.png" alt="The Schedules screen: two active schedules with their cron, context format and buttons to pause, trigger, backfill, edit or delete." width="1440" height="380" loading="lazy">
+        </picture>
+          <figcaption>Schedules.</figcaption>
+        </figure>
+        <figure>
+          <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="img/overview-dark-1440.png">
+          <img src="img/overview-light-1440.png" alt="The Overview screen: workflow counts by status and by queue, and charts of workflows started, succeeded and failed in the last hour." width="1440" height="900" loading="lazy">
+        </picture>
+          <figcaption>Overview.</figcaption>
+        </figure>
+        <figure>
+          <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="img/audit-log-dark-1440.png">
+          <img src="img/audit-log-light-1440.png" alt="The Audit log screen: entries for a connection and two cancel actions, each recorded as attempted and then as succeeded, with the chain reported intact." width="1440" height="590" loading="lazy">
+        </picture>
+          <figcaption>The audit log.</figcaption>
+        </figure>
+      </div>
+      <figure class="gallery-phone">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="img/workflows-dark-390.png">
+          <img src="img/workflows-light-390.png" alt="The workflow list on a phone, with a filters button, search and workflow cards." width="780" height="1688" loading="lazy">
+        </picture>
+        <figcaption>The workflow list at 390 px wide.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="what">
+  <div class="container">
+    <h2>What it does</h2>
+    <ul class="caps">
+      <li><h3>Workflow list</h3><p>Filters with facet counts, search and sorting, always inside a time range.</p></li>
+      <li><h3>Step timeline</h3><p>Open a workflow for its steps, payloads, events, streams and notifications.</p></li>
+      <li><h3>Lineage</h3><p>Follow a workflow’s parent, its children and the forks made from it.</p></li>
+      <li><h3>Single actions</h3><p>Cancel, resume, fork, rewind, delete or enqueue a workflow, or send it a message.</p></li>
+      <li><h3>Bulk actions</h3><p>Cancel, resume or delete a selection in batches of 100, with a progress display.</p></li>
+      <li><h3>Queues</h3><p>The configuration and live depth of every queue. Register or delete one.</p></li>
+      <li><h3>Schedules</h3><p>Pause, resume, trigger, backfill, edit, create and delete a schedule.</p></li>
+      <li><h3>Overview</h3><p>Status counts and rates, queue wait and duration percentiles, and the executors seen in recent workflows.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-tint" id="safe">
+  <div class="container safe-grid">
+    <h2>Built so a click cannot hurt</h2>
+    <ul class="safe-list">
+      <li><h3>Reads cannot write</h3><p>Every read runs in a read-only transaction. Give Pharos a separate read-only database credential and every screen uses it.</p></li>
+      <li><h3>One way to change things</h3><p>Changes go through the supported DBOS client. Pharos never writes the DBOS system tables by hand.</p></li>
+      <li><h3>Every action is audited</h3><p>An entry is written before the action and another with its outcome, in an append-only log that admins can read.</p></li>
+      <li><h3>Secure by default</h3><p>Pharos refuses to start without a sign-in mode: local accounts or OpenID Connect, and three roles (viewer, operator, admin). Destructive actions confirm the exact count of workflows they will change.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="run">
+  <div class="container run-grid">
+    <div class="run-copy">
+      <h2>Run it</h2>
+      <p>You need Docker with Compose v2 and <code>openssl</code>. The Compose block makes a signed-in app that keeps its own state in a Postgres container, from the compose file of <a href="https://github.com/christhompsontldr/pharos">the repository</a>, so run it in a clone. Then open <code>http://localhost:3000</code> and sign in as <code>admin</code>.</p>
+      <p>To run the image yourself, use the Docker block. You can use the published image, <code>ghcr.io/christhompsontldr/pharos:&lt;version&gt;</code>, instead of building it, by setting <code>PHAROS_IMAGE</code>. The documentation has the details.</p>
+    </div>
+    <div class="run-code">
+      <h3>Get the source</h3>
+      <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable code block must take keyboard focus -->
+      <pre tabindex="0"><code id="quick-start-clone">git clone https://github.com/christhompsontldr/pharos.git
+cd pharos</code></pre>
+      <h3>Compose</h3>
+      <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable code block must take keyboard focus -->
+      <pre tabindex="0"><code id="quick-start-compose">(
+  set -C
+  umask 077
+  db_password="$(openssl rand -hex 24)"
+  {
+    echo "PHAROS_SECRET_DB_PASSWORD=$db_password"
+    echo "PHAROS_SECRET_STORE_URL=postgres://dbosui:$db_password@db:5432/dbosui"
+    echo "PHAROS_SECRET_ENCRYPTION_KEY=$(openssl rand -base64 32)"
+    echo "PHAROS_SECRET_ADMIN_PASSWORD=$(openssl rand -base64 18)"
+  } &gt; .env
+) &amp;&amp; docker compose -f compose.example.yaml up -d --wait --wait-timeout 300</code></pre>
+      <h3>Docker</h3>
+      <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable code block must take keyboard focus -->
+      <pre tabindex="0"><code id="quick-start-docker">docker build -t pharos .
+docker run -d --name pharos -p 127.0.0.1:3000:3000 \
+  -v "$PWD/secrets/store_url:/run/secrets/store_url:ro" \
+  -v "$PWD/secrets/encryption_key:/run/secrets/encryption_key:ro" \
+  -v "$PWD/secrets/admin_password:/run/secrets/admin_password:ro" \
+  -e PHAROS_AUTH_MODE=local \
+  -e PHAROS_STORE_URL_FILE=/run/secrets/store_url \
+  -e PHAROS_ENCRYPTION_KEY_FILE=/run/secrets/encryption_key \
+  -e PHAROS_ADMIN_USERNAME=admin \
+  -e PHAROS_ADMIN_PASSWORD_FILE=/run/secrets/admin_password \
+  pharos</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" id="scale">
+  <div class="container scale-grid">
+    <div>
+      <p class="big-figure num">10 million</p>
+      <h2>workflows is the target</h2>
+    </div>
+    <div class="scale-copy">
+      <p>Every query behind a screen has a goal of under 1 second at the 95th percentile on a database of 10 million workflows, and an acceptance run at that size checks it.</p>
+      <p>Counts and searches read at most the newest 50,000 workflows of a range, and the screen says when a count is approximate.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="compat">
+  <div class="container">
+    <h2>Works with</h2>
+    <table class="compat">
+      <caption class="visually-hidden">Supported versions</caption>
+      <thead><tr><th scope="col">What</th><th scope="col">Supported</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Postgres of your DBOS database</th><td class="num">15 to 19</td></tr>
+        <tr><th scope="row">Postgres of Pharos’s own store</th><td class="num">15 to 19</td></tr>
+        <tr><th scope="row">DBOS schema version, reads</th><td class="num">125 to 142</td></tr>
+        <tr><th scope="row">DBOS schema version, actions</th><td class="num">126 to 142</td></tr>
+        <tr><th scope="row">DBOS releases, actions</th><td class="num">TypeScript 5.5 to 5.9, Python 3.5 to 3.9</td></tr>
+        <tr><th scope="row">Delivery</th><td>One Docker image</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-row">
+    <p class="footer-name"><span class="wordmark">Pharos</span> is released under the MIT license. <a href="https://github.com/christhompsontldr/pharos">Source on GitHub</a>.</p>
+    <p>Pharos is an independent project, not made or endorsed by DBOS, Inc.</p>
+  </div>
+</footer>
+</body>
+</html>

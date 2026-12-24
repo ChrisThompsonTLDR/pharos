@@ -1,0 +1,161 @@
+{
+  "docsOnly": ["docs/**", "**/*.md"],
+  "storeDocs": ["docs/database-roles.md", "docs/index-recipes.md"],
+  "cannotReachApp": [
+    "LICENSE",
+    "compose.example.yaml",
+    "compose.proxy.example.yaml",
+    ".gitea/workflows/acceptance.yml",
+    ".gitea/workflows/ci.yml",
+    ".gitea/workflows/measure.yml",
+    ".gitea/workflows/release*.yml",
+    ".gitea/workflows/shell.yml",
+    ".github",
+    "scripts/**/*.test.ts",
+    "scripts/fixtures",
+    "scripts/docs-site",
+    "scripts/build-docs.ts",
+    "scripts/check.ts",
+    "scripts/check-*.ts",
+    "scripts/dbos-sql-guard.ts",
+    "scripts/export-public.ts",
+    "scripts/gitea-client.ts",
+    "scripts/release-*.ts",
+    "scripts/test",
+    "scripts/test-command.ts",
+    "scripts/test-names.ts",
+    "scripts/test-process.ts",
+    "scripts/test-repo.ts",
+    "scripts/test-suites.ts",
+    "scripts/ci-build-image.sh",
+    "scripts/probe-app.mjs",
+    "scripts/verify-*.sh",
+    "scripts/run-acceptance.sh",
+    "scripts/run-measure.sh",
+    "scripts/run-shell-browser-tests.sh",
+    "tests/acceptance",
+    "tests/contract",
+    "tests/shell",
+    "site"
+  ],
+  "alwaysRun": [
+    "fixtures.harness.spec.ts",
+    "home.ui.spec.ts",
+    "postgres-version.harness.spec.ts",
+    "roles.harness.spec.ts"
+  ],
+  "sharedOnly": [
+    "auth.auth.spec.ts",
+    "connection-check.harness.spec.ts",
+    "connections.auth.spec.ts",
+    "marketing-screenshots.harness.spec.ts",
+    "users.auth.spec.ts"
+  ],
+  "everyScreen": ["accessibility.supported.spec.ts", "narrow-widths.supported.spec.ts"],
+  "screens": {
+    "workflows": {
+      "paths": [
+        "src/routes/workflows.tsx",
+        "src/routes/api/workflows",
+        "src/routes/api/workflow-*.ts"
+      ],
+      "specs": [
+        "index-detection.supported.spec.ts",
+        "unreachable-requests.supported.spec.ts",
+        "workflow-bulk.supported.spec.ts",
+        "workflow-cancel.supported.spec.ts",
+        "workflow-communication.supported.spec.ts",
+        "workflow-delete.supported.spec.ts",
+        "workflow-detail.supported.spec.ts",
+        "workflow-enqueue.supported.spec.ts",
+        "workflow-filters.supported.spec.ts",
+        "workflow-fork.supported.spec.ts",
+        "workflow-list-load.supported.spec.ts",
+        "workflow-payloads.supported.spec.ts",
+        "workflow-related.supported.spec.ts",
+        "workflow-restart.supported.spec.ts",
+        "workflow-search-sort.supported.spec.ts",
+        "workflow-steps.supported.spec.ts",
+        "workflows.supported.spec.ts"
+      ]
+    },
+    "queues": {
+      "paths": ["src/routes/queues.tsx", "src/routes/api/queues", "src/components/queues"],
+      "specs": ["queues.supported.spec.ts"]
+    },
+    "schedules": {
+      "paths": [
+        "src/routes/schedules.tsx",
+        "src/routes/api/schedules",
+        "src/components/schedules",
+        "src/schedules"
+      ],
+      "specs": [
+        "schedule-actions.supported.spec.ts",
+        "schedule-list-load.supported.spec.ts",
+        "schedules.supported.spec.ts"
+      ]
+    },
+    "executors": {
+      "paths": ["src/routes/executors.tsx", "src/routes/api/executors"],
+      "specs": ["executors.harness.spec.ts", "executors.supported.spec.ts"]
+    },
+    "overview": {
+      "paths": ["src/routes/index.tsx", "src/routes/api/overview"],
+      "specs": ["overview.supported.spec.ts"]
+    },
+    "audit": {
+      "paths": [
+        "src/routes/audit-log.tsx",
+        "src/routes/api/audit",
+        "src/components/audit",
+        "src/audit"
+      ],
+      "specs": ["audit-log.auth.spec.ts"]
+    }
+  },
+  "shared": [
+    "src/auth",
+    "src/components",
+    "src/connections",
+    "src/executors",
+    "src/nitro",
+    "src/overview",
+    "src/queues",
+    "src/routes",
+    "src/server",
+    "src/styles",
+    "src/styles.css",
+    "src/untrusted",
+    "src/workflows",
+    "src/router.tsx",
+    "src/router.test.ts",
+    "src/routeTree.gen.ts",
+    "src/start.ts",
+    "package.json",
+    "package-lock.json",
+    "tsconfig*.json",
+    "vite*.config.*",
+    "vitest*.config.*",
+    "biome.json*",
+    "Dockerfile*",
+    ".dockerignore",
+    ".version-lag-holds.json",
+    "migrations",
+    ".gitea",
+    "scripts",
+    "tests/package.json",
+    "tests/package-lock.json",
+    "tests/tsconfig.json",
+    "tests/harness",
+    "tests/playwright.config.ts",
+    "tests/Dockerfile.e2e*",
+    "tests/e2e/spec-set.ts",
+    "tests/e2e/support.ts",
+    "tests/e2e/screens.ts",
+    "tests/e2e/screen-data.ts",
+    "tests/e2e/frame-probe.ts",
+    "tests/e2e/research",
+    "tests/store"
+  ]
+}

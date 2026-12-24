@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/christhompsontldr/pharos
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Set the version of the tag
+        run: |
+          set -euo pipefail
+          node scripts/set-release-version.ts set "$TAG"
+          node scripts/set-release-version.ts check "$TAG"
+
+      - name: Build the image
+        run: |
+          set -euo pipefail
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/christhompsontldr/pharos" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=${TAG#v}" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            -t "$IMAGE:${TAG#v}" .
+
+      - name: Start the container and check the health route and the version
+        run: scripts/verify-image.sh "$IMAGE:${TAG#v}" "$GITHUB_RUN_ID" "${TAG#v}"
+
+      - name: Push the image as its version and its minor version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE:$version" "$IMAGE:${version%.*}"
+          docker push "$IMAGE:$version"
+          docker push "$IMAGE:${version%.*}"
+
+      - name: Remove the registry login
+        if: always()
+        run: docker logout ghcr.io

@@ -1,0 +1,24 @@
+{
+  "holds": [
+    {
+      "depName": "dbos-sdk-v4",
+      "reason": "Deliberately the last stable DBOS TypeScript SDK 4.27.6: keeps the 4.x client and the schema 108 fixture under test beside @dbos-inc/dbos-sdk 5.9.0. Moving it to 5.x deletes that coverage.",
+      "until": "2027-05-23"
+    },
+    {
+      "depName": "@dbos-inc/dbos-sdk",
+      "reason": "The harness fixtures deliberately install the DBOS TypeScript SDKs that write the supported system-database schemas (versions 125 to 142) and schema 108: 4.27.6, 5.4.0, 5.6.0, 5.7.0 and 5.9.0. Moving them to the newest release would delete that cross-version coverage.",
+      "until": "2027-06-11"
+    },
+    {
+      "depName": "dbos-sdk-v5-6",
+      "reason": "Deliberately pinned: the only DBOS client that writes system-database schema 126 to 133: a later client fails there on missing columns (src/server/actions/clientVersions.ts).",
+      "until": "2027-06-11"
+    },
+    {
+      "depName": "dbos-sdk-v5-7",
+      "reason": "Deliberately pinned: the only DBOS client that writes system-database schema 136: an earlier client leaves archive_pending set and a later one fails on object_name (src/server/actions/clientVersions.ts).",
+      "until": "2027-06-11"
+    }
+  ]
+}

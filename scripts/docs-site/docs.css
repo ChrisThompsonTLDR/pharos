@@ -1,0 +1,75 @@
+.doc {
+  @apply min-w-0 max-w-3xl text-base leading-7;
+}
+.doc h1 {
+  @apply mb-6 text-3xl font-semibold tracking-tight;
+}
+.doc h2 {
+  @apply mt-10 mb-3 border-b border-zinc-200 pb-2 text-2xl font-semibold tracking-tight dark:border-zinc-800;
+}
+.doc h3 {
+  @apply mt-8 mb-2 text-xl font-semibold;
+}
+.doc h4 {
+  @apply mt-6 mb-2 text-base font-semibold;
+}
+.doc h1,
+.doc h2,
+.doc h3,
+.doc h4 {
+  @apply scroll-mt-20;
+}
+.doc p,
+.doc ul,
+.doc ol,
+.doc table,
+.doc blockquote {
+  @apply my-4;
+}
+.doc ul {
+  @apply list-disc pl-6;
+}
+.doc ol {
+  @apply list-decimal pl-6;
+}
+.doc li {
+  @apply my-1;
+}
+.doc li > ul,
+.doc li > ol {
+  @apply my-1;
+}
+.doc a {
+  @apply text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-100;
+}
+.doc a.anchor {
+  @apply no-underline;
+}
+.doc .repo-file {
+  @apply font-medium;
+}
+.doc code {
+  @apply rounded bg-zinc-100 px-1 py-0.5 font-mono text-[0.875em] dark:bg-zinc-800;
+}
+.doc pre {
+  @apply overflow-x-auto rounded-lg border border-zinc-200 bg-zinc-50 p-4 pr-12 text-sm leading-6 dark:border-zinc-800 dark:bg-zinc-900;
+}
+.doc pre code {
+  @apply bg-transparent p-0 text-[1em] dark:bg-transparent;
+}
+.doc table {
+  @apply block w-full overflow-x-auto border-collapse text-sm;
+}
+.doc th,
+.doc td {
+  @apply border border-zinc-200 px-3 py-2 text-left align-top dark:border-zinc-800;
+}
+.doc th {
+  @apply bg-zinc-100 font-semibold dark:bg-zinc-900;
+}
+.doc blockquote {
+  @apply border-l-4 border-zinc-300 pl-4 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300;
+}
+.doc hr {
+  @apply my-8 border-zinc-200 dark:border-zinc-800;
+}

@@ -1,0 +1,7 @@
+ARG PLAYWRIGHT_IMAGE
+FROM ${PLAYWRIGHT_IMAGE}
+WORKDIR /work
+COPY tests/package.json tests/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY tests/playwright.config.ts tests/tsconfig.json ./
+COPY tests/e2e ./e2e

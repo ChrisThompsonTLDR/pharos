@@ -1,0 +1,36 @@
+{
+  "postgresImage": "postgres:18.7@sha256:eb63372c1e05c755f55fa30cbd07aecc443676fc6c0fa90b9002d01537841e1a",
+  "playwrightImage": "mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579",
+  "fixtures": [
+    {
+      "id": "v108",
+      "schemaVersion": 108,
+      "python": { "sdk": "2.31.1", "released": "2026-09-08" },
+      "typescript": { "sdk": "4.27.6", "released": "2026-08-25" }
+    },
+    {
+      "id": "v125",
+      "schemaVersion": 125,
+      "python": { "sdk": "3.4.0", "released": "2026-10-28" },
+      "typescript": { "sdk": "5.4.0", "released": "2026-10-28" }
+    },
+    {
+      "id": "v132",
+      "schemaVersion": 132,
+      "python": { "sdk": "3.6.0", "released": "2026-11-17" },
+      "typescript": { "sdk": "5.6.0", "released": "2026-11-17" }
+    },
+    {
+      "id": "v136",
+      "schemaVersion": 136,
+      "python": { "sdk": "3.7.0", "released": "2026-11-24" },
+      "typescript": { "sdk": "5.7.0", "released": "2026-11-24" }
+    },
+    {
+      "id": "v142",
+      "schemaVersion": 142,
+      "python": { "sdk": "3.9.0", "released": "2026-12-18" },
+      "typescript": { "sdk": "5.9.0", "released": "2026-12-18" }
+    }
+  ]
+}

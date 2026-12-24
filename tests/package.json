@@ -1,0 +1,20 @@
+{
+  "name": "dbos-ui-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@dbos-inc/dbos-sdk": "5.9.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.6",
+    "@types/pg": "8.23.1",
+    "dbos-sdk-v4": "npm:@dbos-inc/dbos-sdk@4.27.6",
+    "dbos-sdk-v5-6": "npm:@dbos-inc/dbos-sdk@5.6.0",
+    "pg": "8.23.1",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,56 @@
+name: dbos-ui
+
+services:
+  db:
+    image: postgres:19.0-alpine@sha256:8b0ff4cdf221f0c53d7fcda681d3b461be725c492cd881c5ec9c0ad25023f188
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      POSTGRES_USER: dbosui
+      POSTGRES_DB: dbosui
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - store-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U dbosui -d dbosui"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: ${PHAROS_IMAGE:-pharos:local}
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PHAROS_AUTH_MODE: local
+      PHAROS_STORE_URL_FILE: /run/secrets/store_url
+      PHAROS_ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
+      PHAROS_ADMIN_USERNAME: admin
+      PHAROS_ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+    secrets:
+      - store_url
+      - encryption_key
+      - admin_password
+    ports:
+      - "${PHAROS_PUBLISH:-127.0.0.1:3000}:3000"
+
+secrets:
+  db_password:
+    environment: PHAROS_SECRET_DB_PASSWORD
+  store_url:
+    environment: PHAROS_SECRET_STORE_URL
+  encryption_key:
+    environment: PHAROS_SECRET_ENCRYPTION_KEY
+  admin_password:
+    environment: PHAROS_SECRET_ADMIN_PASSWORD
+
+volumes:
+  store-data:

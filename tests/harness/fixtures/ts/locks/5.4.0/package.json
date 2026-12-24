@@ -1,0 +1,8 @@
+{
+  "name": "dbos-ui-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@dbos-inc/dbos-sdk": "5.4.0"
+  }
+}

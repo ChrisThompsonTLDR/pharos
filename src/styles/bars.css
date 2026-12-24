@@ -1,0 +1,30 @@
+.bar {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 3px;
+  border-radius: 3px;
+  border: 1.5px solid currentColor;
+}
+
+.bar-completed {
+  background: currentColor;
+}
+
+.bar-failed {
+  background: repeating-linear-gradient(45deg, transparent 0 3px, currentColor 3px 5px);
+}
+
+.bar-running {
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px);
+}
+
+.bar-waiting {
+  background: transparent;
+  border-style: dashed;
+}
+
+.bar-cancelled {
+  background: transparent;
+  border-style: dotted;
+}

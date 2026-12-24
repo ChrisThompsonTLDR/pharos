@@ -1,0 +1,156 @@
+{
+  "specs": {
+    "accessibility.supported.spec.ts": {
+      "independent": [
+        {
+          "title": "${scheme} theme at ${width} px",
+          "reason": "The axe scan renders each screen from seeded rows and reads the page; no assertion depends on which Postgres major serves the rows. The schema (125, 132) changes what a screen shows, so the job runs once per schema."
+        }
+      ]
+    },
+    "audit-log.auth.spec.ts": {
+      "unmarked": "Reads the audit table and its ordering and paging in SQL."
+    },
+    "auth.auth.spec.ts": {
+      "unmarked": "Sessions and password hashes in the store database; updates and expiry run in SQL."
+    },
+    "connection-check.harness.spec.ts": {
+      "unmarked": "Checks what the connection check reads from the server version, roles and settings."
+    },
+    "connections.auth.spec.ts": {
+      "unmarked": "Saves connections and checks the grants and server answers they get from Postgres."
+    },
+    "executors.harness.spec.ts": {
+      "unmarked": "Runs real executors against the database and asserts what Postgres stores."
+    },
+    "executors.supported.spec.ts": {
+      "independent": [
+        {
+          "title": "refreshes every overview interval in the background and pauses while the tab is hidden",
+          "reason": "Counts background requests and waits a real interval; it reads no database value."
+        }
+      ],
+      "unmarked": "The other tests read executor rows and the empty state from the database."
+    },
+    "fixtures.harness.spec.ts": {
+      "unmarked": "Reads the fixture databases through SQL, including information_schema."
+    },
+    "home.ui.spec.ts": {
+      "unmarked": "Independent in fact, but four short tests on the production build that the harness self-test also runs; splitting them out saves seconds."
+    },
+    "index-detection.supported.spec.ts": {
+      "unmarked": "Creates and drops an index and reads the catalog state, which is Postgres behavior."
+    },
+    "marketing-screenshots.harness.spec.ts": {
+      "unmarked": "A manual job that saves screenshots and asserts nothing about Postgres; it skips unless PHAROS_SCREENSHOT_DIR is set, and the workflow screenshots.yml runs it on Postgres 19."
+    },
+    "narrow-widths.supported.spec.ts": {
+      "independent": [
+        {
+          "title": "${width} x ${height}",
+          "reason": "The sweep measures layout, text clipping and touch targets in the browser; no assertion reads a database value. Once per schema because a screen differs by schema."
+        }
+      ]
+    },
+    "overview.supported.spec.ts": {
+      "independent": [
+        {
+          "title": "refreshes in the background on its own interval and pauses while the tab is hidden",
+          "reason": "Counts the panel requests and waits a real interval; it reads no database value."
+        }
+      ],
+      "unmarked": "The other tests compare the panels with queries on the database (counts, rates, percentiles)."
+    },
+    "postgres-version.harness.spec.ts": {
+      "unmarked": "Asserts the server runs the Postgres major under test."
+    },
+    "queues.supported.spec.ts": {
+      "independent": [
+        {
+          "title": "refreshes on its own and stops while the tab is hidden",
+          "reason": "Times the background refresh and inserts one plain row to see it appear; an insert and a select behave the same on every Postgres major."
+        }
+      ],
+      "unmarked": "The other tests read queue rows and the polling settings and run the schema 125 actions against the database."
+    },
+    "roles.harness.spec.ts": {
+      "unmarked": "Asserts the grants of the database roles in pg_roles and by running statements."
+    },
+    "schedule-actions.supported.spec.ts": {
+      "unmarked": "Runs schedule actions that write to the database and reads the result back."
+    },
+    "schedule-list-load.supported.spec.ts": {
+      "unmarked": "A frame-time budget over a list loaded by SQL; the query plan is Postgres behavior."
+    },
+    "schedules.supported.spec.ts": {
+      "independent": [
+        {
+          "title": "refreshes on its own and stops while the tab is hidden",
+          "reason": "Times the background refresh and inserts one plain row to see it appear; an insert and a select behave the same on every Postgres major."
+        }
+      ],
+      "unmarked": "The other tests read schedule rows and run the schema 125 actions against the database."
+    },
+    "unreachable-requests.supported.spec.ts": {
+      "unmarked": "Asserts which queries the server refuses or bounds, through the planner and indexes."
+    },
+    "users.auth.spec.ts": {
+      "unmarked": "Users and roles in the store database, with SQL updates."
+    },
+    "workflow-bulk.supported.spec.ts": {
+      "unmarked": "Bulk actions that write rows and read them back."
+    },
+    "workflow-cancel.supported.spec.ts": {
+      "unmarked": "Cancels workflows and asserts the stored state."
+    },
+    "workflow-communication.supported.spec.ts": {
+      "unmarked": "Messages and events read from the system tables."
+    },
+    "workflow-delete.supported.spec.ts": {
+      "unmarked": "Deletes rows and asserts what remains."
+    },
+    "workflow-detail.supported.spec.ts": {
+      "unmarked": "Reads a workflow's rows, steps and payloads from the database."
+    },
+    "workflow-enqueue.supported.spec.ts": {
+      "unmarked": "Enqueues workflows that real executors run and the database records."
+    },
+    "workflow-filters.supported.spec.ts": {
+      "unmarked": "Filters run as SQL over the workflow table and are compared with the database."
+    },
+    "workflow-fork.supported.spec.ts": {
+      "unmarked": "Forks write rows and the executors run them."
+    },
+    "workflow-list-load.supported.spec.ts": {
+      "unmarked": "A frame-time budget over a list loaded by SQL; the query plan is Postgres behavior."
+    },
+    "workflow-payloads.supported.spec.ts": {
+      "unmarked": "Reads stored payloads, including large and binary values, from the database."
+    },
+    "workflow-related.supported.spec.ts": {
+      "unmarked": "Reads parent and child relations from the database."
+    },
+    "workflow-restart.supported.spec.ts": {
+      "unmarked": "Restarts workflows and asserts the stored state."
+    },
+    "workflow-search-sort.supported.spec.ts": {
+      "unmarked": "Search and sort run as SQL over the workflow table and are compared with the database."
+    },
+    "workflow-steps.supported.spec.ts": {
+      "unmarked": "Reads step rows and their timing from the database."
+    },
+    "workflows.supported.spec.ts": {
+      "independent": [
+        {
+          "title": "polls in the background without renewing the session, and pauses while the tab is hidden",
+          "reason": "Counts the list requests and waits a real interval; the list is a plain select."
+        },
+        {
+          "title": "marks the list stale with a banner when a refresh fails, and never retries on its own",
+          "reason": "The failure is a mocked 502 response from the browser; the database is read only to show the list again."
+        }
+      ],
+      "unmarked": "The other tests read the list, filters, paging and the statement timeout from the database."
+    }
+  }
+}

@@ -1,0 +1,34 @@
+issuer: http://127.0.0.1:5557/dex
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556
+oauth2:
+  skipApprovalScreen: true
+  responseTypes: [code]
+expiry:
+  idTokens: 2s
+enablePasswordDB: true
+staticClients:
+  - id: dbos-ui-test
+    name: Pharos store tests
+    secret: dex-test-client-secret
+    redirectURIs:
+      - http://dbos-ui.test/api/auth/oidc/callback
+staticPasswords:
+  - email: alice@example.test
+    hash: "$2a$10$DxSld0zgfLSJPjXQbLjA6ekgIs6XBioRuk2OQ3/Ae/ciBga.kRIUi"
+    username: alice
+    userID: 08a8684b-db88-4b73-90a9-3cd1661f5466
+  - email: bob@example.test
+    hash: "$2a$10$DxSld0zgfLSJPjXQbLjA6ekgIs6XBioRuk2OQ3/Ae/ciBga.kRIUi"
+    username: bob
+    userID: 41331323-6f44-45e6-b3b9-2c4b60c02be5
+  - email: carol@example.test
+    hash: "$2a$10$DxSld0zgfLSJPjXQbLjA6ekgIs6XBioRuk2OQ3/Ae/ciBga.kRIUi"
+    username: carol
+    userID: 5ac2bd87-0b1d-4a53-a8c7-0f5d9bb4d3a1
+  - email: erin@example.test
+    hash: "$2a$10$DxSld0zgfLSJPjXQbLjA6ekgIs6XBioRuk2OQ3/Ae/ciBga.kRIUi"
+    username: erin
+    userID: 9f1c3e52-2f8a-4a75-b0f4-6e0d1c7a8b21
