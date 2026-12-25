@@ -1317,19 +1317,20 @@ const coreChecks: Check[] = [
   },
   {
     key: 'readIndexCoverage',
-    name: 'readIndexCoverage recognizes a recipe by its columns and a prefix index by its operator class, and ignores the SDK indexes',
-    covers: ['index.catalog', 'index.prefix'],
+    name: 'readIndexCoverage recognizes a recipe by its columns and a prefix or trigram index by its operator class, and ignores the SDK indexes',
+    covers: ['index.catalog', 'index.prefix', 'index.trigram'],
     mutates: true,
     run: async (ctx) => {
       const none: CatalogCoverage = {
         coverage: { name: 'none', applicationVersion: 'none', executor: 'none', user: 'none' },
         prefix: { name: false, id: false },
+        trigram: false,
       }
       same(await ctx.read.readIndexCoverage(ctx.url, ctx.settings), none)
       const admin = new pg.Client({ connectionString: ctx.adminUrl })
       await admin.connect()
       const drop =
-        'DROP INDEX IF EXISTS dbos.contract_name, dbos.contract_executor, dbos.contract_user, dbos.contract_prefix_name, dbos.contract_prefix_id'
+        'DROP INDEX IF EXISTS dbos.contract_name, dbos.contract_executor, dbos.contract_user, dbos.contract_prefix_name, dbos.contract_prefix_id, dbos.contract_trigram'
       try {
         await admin.query(
           'CREATE INDEX contract_name ON dbos.workflow_status (name, created_at DESC)',
@@ -1346,6 +1347,7 @@ const coreChecks: Check[] = [
             user: 'none',
           },
           prefix: { name: false, id: false },
+          trigram: false,
         }
         same(await ctx.read.readIndexCoverage(ctx.url, ctx.settings), recognized)
 
@@ -1359,8 +1361,16 @@ const coreChecks: Check[] = [
         )
         const byBoth: CatalogCoverage = { ...recognized, prefix: { name: true, id: true } }
         same(await ctx.read.readIndexCoverage(ctx.url, ctx.settings), byBoth)
+
+        await admin.query('CREATE EXTENSION pg_trgm')
+        await admin.query(
+          'CREATE INDEX contract_trigram ON dbos.workflow_status USING gin (name gin_trgm_ops)',
+        )
+        const byTrigram: CatalogCoverage = { ...byBoth, trigram: true }
+        same(await ctx.read.readIndexCoverage(ctx.url, ctx.settings), byTrigram)
       } finally {
         await admin.query(drop)
+        await admin.query('DROP EXTENSION IF EXISTS pg_trgm')
         await admin.end()
       }
       same(await ctx.read.readIndexCoverage(ctx.url, ctx.settings), none)

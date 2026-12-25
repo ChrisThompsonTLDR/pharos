@@ -29,7 +29,12 @@ function statements(sql: string): string[] {
 }
 
 const [readBlock, writeBlock, connectBlock] = sqlBlocks(rolesDoc) as [string, string, string]
-const [recipeBlock, prefixBlock] = sqlBlocks(recipesDoc) as [string, string]
+const [recipeBlock, prefixBlock, extensionBlock, trigramBlock] = sqlBlocks(recipesDoc) as [
+  string,
+  string,
+  string,
+  string,
+]
 
 const created: DbosDatabase[] = []
 
@@ -234,5 +239,18 @@ describe('the DDL of docs/index-recipes.md, applied to a fresh database', () => 
     ])
     const found = await readIndexCoverage(read.url, { statementTimeoutMs: 10_000, poolSize: 2 })
     expect(found.prefix).toEqual({ name: true, id: true })
+  })
+
+  it('serves a contains-search with the documented extension and trigram index', async () => {
+    const db = await database(132, true)
+    await apply(db, [...statements(extensionBlock), ...statements(trigramBlock)])
+    const used = names()
+    const read = roleOf(db, used.read, used.password)
+    await apply(db, [
+      ...localized(readBlock, used, db.name, 132),
+      ...localized(connectBlock.replace(', pharos_rw', ''), used, db.name, 132),
+    ])
+    const found = await readIndexCoverage(read.url, { statementTimeoutMs: 10_000, poolSize: 2 })
+    expect(found.trigram).toBe(true)
   })
 })

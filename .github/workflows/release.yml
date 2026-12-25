@@ -69,3 +69,25 @@ jobs:
       - name: Remove the registry login
         if: always()
         run: docker logout ghcr.io
+
+  notes:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Create the GitHub release with the message of the tag
+        run: |
+          set -euo pipefail
+          tag="$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq 'if .object.type == "tag" then .object.sha else error("the tag has no message: push an annotated tag that holds the release notes") end')"
+          gh api "repos/$GH_REPO/git/tags/$tag" --jq .message > notes.md
+          if gh api "repos/$GH_REPO/releases" --paginate --jq '.[].tag_name' | grep -Fx "$TAG" >/dev/null; then
+            gh release edit "$TAG" --title "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+          fi

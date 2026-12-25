@@ -195,6 +195,14 @@ type SearchSql = {
   shape: string
 }
 
+/**
+ * The trigram index is read only by bitmap scans, which a per-value ordered scan of a filter's recipe
+ * index turns off, so a search that index serves leaves the choice between the two to the planner.
+ */
+function usesTrigram(search: SearchScope | null): boolean {
+  return search?.trigram === true
+}
+
 const likeEscape = "ESCAPE '\\'"
 
 function searchSql(search: SearchScope | null, first: number, bounded = false): SearchSql {
@@ -441,7 +449,12 @@ export function listWorkflowsQuery(
 ): Query {
   const bounds = 'fromMs' in range ? [range.fromMs, range.toMs] : []
   const bounded = scanRows !== null
-  const filtered = filterConditions(filters, null, bounds.length + 1, !bounded)
+  const filtered = filterConditions(
+    filters,
+    null,
+    bounds.length + 1,
+    !bounded && !usesTrigram(search),
+  )
   const position = after === null ? [] : [after.createdAt, after.workflowId]
   const values = [...bounds, ...filtered.values, ...position, limit]
   const found = searchSql(search, values.length + 1, bounded)
@@ -504,7 +517,12 @@ export function sortedWorkflowsQuery(
 ): Query {
   const bounds = 'fromMs' in range ? [range.fromMs, range.toMs] : []
   const bounded = scanRows !== null
-  const filtered = filterConditions(filters, null, bounds.length + 1, !bounded)
+  const filtered = filterConditions(
+    filters,
+    null,
+    bounds.length + 1,
+    !bounded && !usesTrigram(search),
+  )
   const values = [...bounds, ...filtered.values, cap, offset, limit]
   const found = searchSql(search, values.length + 1, bounded)
   values.push(...found.values)
@@ -596,7 +614,7 @@ export function cappedCountQuery(
   perValue = true,
 ): Query {
   const bounded = scanRows !== null
-  const filtered = filterConditions(filters, null, 4, !bounded && perValue)
+  const filtered = filterConditions(filters, null, 4, !bounded && perValue && !usesTrigram(search))
   const found = searchSql(search, 4 + filtered.values.length, bounded)
   const scanAt = 4 + filtered.values.length + found.values.length
   const statement = cached(
@@ -1742,6 +1760,7 @@ const workflowIndexes = select(
   `SELECT keys.key_columns,
           keys.key_defaults,
           keys.key_prefix,
+          keys.key_trigram,
           pg_get_expr(i.indpred, i.indrelid) AS predicate,
           am.amname::text AS access_method,
           i.indisvalid AS valid,
@@ -1759,7 +1778,10 @@ const workflowIndexes = select(
                                 false) ORDER BY k.ord) AS key_defaults,
                  array_agg(COALESCE(oc.opcname IN ('text_pattern_ops', 'varchar_pattern_ops')
                            OR (oc.opcdefault AND col.collname IN ('C', 'POSIX')),
-                                false) ORDER BY k.ord) AS key_prefix
+                                false) ORDER BY k.ord) AS key_prefix,
+                 array_agg(COALESCE(oc.opcname = 'gin_trgm_ops'
+                           AND i.indcollation[k.ord - 1] = a.attcollation, false)
+                           ORDER BY k.ord) AS key_trigram
             FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
             LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
             LEFT JOIN pg_opclass oc ON oc.oid = i.indclass[k.ord - 1]

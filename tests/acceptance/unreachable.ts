@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ConfigError, loadConfig } from '../../src/server/config'
+import type { CatalogCoverage } from '../../src/server/dbos/indexRecipes'
 import { containsLimitMs, maxSortCap, searchModes } from '../../src/server/dbos/listOrder'
 import { InvalidRangeError, parseRange, resolveRange } from '../../src/server/dbos/range'
 import { maxPageSize } from '../../src/server/dbos/read'
 import { pageSize } from '../../src/server/workflows/endpoints'
-import { parseFacetsRequest, parseListRequest } from '../../src/server/workflows/plan'
+import { noCatalog, parseListRequest, planBounds } from '../../src/server/workflows/plan'
 
 const root = join(import.meta.dirname, '..', '..')
 const day = 86_400_000
@@ -55,43 +56,42 @@ const baseEnvironment = {
 export const unreachable: readonly Unreachable[] = [
   {
     id: 'contains-search-beyond-1h',
-    what: 'a contains search (match=contains) over a range longer than 1 hour, in the list or in the facets',
-    why: 'the request parsers refuse it with a bad request before any query runs',
+    what: 'a contains search (match=contains) over a range longer than 1 hour without a trigram index on the name, or with a text that yields no trigram, in the list, the facets or a bulk action',
+    why: 'the plan they share refuses it with a bad request before any search runs',
     e2e: 'a contains search over more than 1 hour is refused with 400',
     noRoute: null,
     check: () => {
       expect(searchModes.includes('contains'), 'the contains search mode is gone')
-      for (const span of [containsLimitMs + 1, day, 7 * day, 365 * day]) {
-        const params = listParams(
-          [
-            ['search', 'zzz'],
-            ['match', 'contains'],
-          ],
-          span,
+      const indexed = { ...noCatalog, trigram: true }
+      const planOf = (text: string, span: number, catalog: CatalogCoverage) => {
+        const parsed = parseListRequest(
+          listParams(
+            [
+              ['search', text],
+              ['match', 'contains'],
+            ],
+            span,
+          ),
+          now,
+          10_000,
         )
-        for (const parse of [
-          () => parseListRequest(params, now, 10_000),
-          () => parseFacetsRequest(params, now),
-        ]) {
-          const refusal = refusedWith(parse)
+        return planBounds(parsed.range, parsed.filters, parsed.search, catalog, 50_000)
+      }
+      for (const span of [containsLimitMs + 1, day, 7 * day, 365 * day]) {
+        for (const [text, catalog] of [
+          ['zzz', noCatalog],
+          ['f_00', indexed],
+        ] as const) {
+          const refusal = refusedWith(() => planOf(text, span, catalog))
           expect(
             refusal instanceof InvalidRangeError &&
               /limited to the last 1 hour/.test(refusal.message),
-            `a contains search over ${span} ms was not refused with the 1 hour message`,
+            `a contains search for ${text} over ${span} ms was not refused with the 1 hour message`,
           )
         }
+        planOf('zzz', span, indexed)
       }
-      parseListRequest(
-        listParams(
-          [
-            ['search', 'zzz'],
-            ['match', 'contains'],
-          ],
-          containsLimitMs,
-        ),
-        now,
-        10_000,
-      )
+      planOf('zzz', containsLimitMs, noCatalog)
     },
   },
   {

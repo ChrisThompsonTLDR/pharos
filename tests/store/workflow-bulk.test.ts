@@ -16,6 +16,7 @@ import { verifyChain } from '../../src/server/audit/chain'
 import { createSignInGuard } from '../../src/server/auth/signInGuard'
 import type { ConnectionDeps } from '../../src/server/connections/endpoints'
 import { readBulkTargets } from '../../src/server/dbos/read'
+import { indexCoverage } from '../../src/server/indexes/coverage'
 import { defaultMigrationsDir, openStore, type Store } from '../../src/server/store'
 import { resolveFilterSelection } from '../../src/server/workflows/bulkFilter'
 import { createDbosDatabase, type DbosDatabase, insertWorkflows } from './dbos'
@@ -263,6 +264,30 @@ describe('the scan probe of a filter selection', () => {
     expect(found.overCap).toBe(false)
     expect(found.targets).toHaveLength(4)
     expect(found.window).toMatchObject({ bounded: true, scanCut: false, scanSince: null })
+  })
+})
+
+describe('a contains-search selection over an hour', () => {
+  it('is refused without the trigram index and resolved with it', async () => {
+    const name = 'bulk-contains'
+    await seed(name, 'PENDING', 4)
+    const query = 'range=24h&search=lk-contai&match=contains'
+    const resolve = () => resolveFilterSelection(depsWith(5), readUrl, query, Date.now())
+    const recheck = () =>
+      indexCoverage.refresh(readUrl, { statementTimeoutMs: 10_000, poolSize: 2 })
+    await expect(resolve()).rejects.toThrow(/limited to the last 1 hour/)
+    await data.admin(async (client) => {
+      await client.query('CREATE EXTENSION pg_trgm')
+      await client.query(
+        'CREATE INDEX bulk_trigram ON dbos.workflow_status USING gin (name gin_trgm_ops)',
+      )
+    })
+    await recheck()
+    const found = await resolve()
+    expect(found.targets).toHaveLength(4)
+    expect(found.window).toMatchObject({ bounded: false, searchBounded: false })
+    await data.admin((client) => client.query('DROP INDEX dbos.bulk_trigram'))
+    await recheck()
   })
 })
 

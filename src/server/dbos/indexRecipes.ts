@@ -40,6 +40,7 @@ export type CatalogIndex = {
   key_columns: (string | null)[]
   key_defaults: (boolean | null)[]
   key_prefix: (boolean | null)[]
+  key_trigram: (boolean | null)[]
   predicate: string | null
   access_method: string
   valid: boolean
@@ -107,7 +108,11 @@ export type PrefixCoverage = { name: boolean; id: boolean }
 
 export const noPrefixCoverage: PrefixCoverage = { name: false, id: false }
 
-export type CatalogCoverage = { coverage: IndexCoverage; prefix: PrefixCoverage }
+export type CatalogCoverage = {
+  coverage: IndexCoverage
+  prefix: PrefixCoverage
+  trigram: boolean
+}
 
 export const prefixColumns = { name: 'name', id: 'workflow_uuid' } as const
 
@@ -129,8 +134,28 @@ export function recognizePrefixCoverage(indexes: readonly CatalogIndex[]): Prefi
   }
 }
 
+export const trigramAccessMethod = 'gin'
+export const trigramColumn = 'name'
+
+export function recognizeTrigramIndex(indexes: readonly CatalogIndex[]): boolean {
+  return indexes.some(
+    (index) =>
+      index.valid &&
+      index.ready &&
+      index.live &&
+      index.access_method === trigramAccessMethod &&
+      index.key_columns[0] === trigramColumn &&
+      index.key_trigram[0] === true &&
+      predicateKind(index, trigramColumn) !== 'other',
+  )
+}
+
 export function recognizeCatalog(indexes: readonly CatalogIndex[]): CatalogCoverage {
-  return { coverage: recognizeIndexCoverage(indexes), prefix: recognizePrefixCoverage(indexes) }
+  return {
+    coverage: recognizeIndexCoverage(indexes),
+    prefix: recognizePrefixCoverage(indexes),
+    trigram: recognizeTrigramIndex(indexes),
+  }
 }
 
 export function isDetectableField(field: FilterField): field is DetectableField {

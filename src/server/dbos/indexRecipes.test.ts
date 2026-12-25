@@ -9,6 +9,7 @@ import {
   recognizeCatalog,
   recognizeIndexCoverage,
   recognizePrefixCoverage,
+  recognizeTrigramIndex,
 } from './indexRecipes'
 
 function index(overrides: Partial<CatalogIndex> = {}): CatalogIndex {
@@ -17,6 +18,7 @@ function index(overrides: Partial<CatalogIndex> = {}): CatalogIndex {
     key_columns: ['name', 'created_at'],
     key_defaults: keys.map(() => true),
     key_prefix: keys.map(() => false),
+    key_trigram: keys.map(() => false),
     predicate: null,
     access_method: 'btree',
     valid: true,
@@ -262,6 +264,61 @@ describe('recognizing an index that serves a prefix search', () => {
     expect(recognizeCatalog([prefixed('name')])).toEqual({
       coverage: noIndexCoverage,
       prefix: { name: true, id: false },
+      trigram: false,
+    })
+  })
+})
+
+describe('recognizing the trigram index that serves contains-search', () => {
+  const trigram = (rest: Partial<CatalogIndex> = {}) =>
+    index({
+      key_columns: ['name'],
+      key_defaults: [false],
+      key_trigram: [true],
+      access_method: 'gin',
+      ...rest,
+    })
+
+  it('sees nothing in a table with only btree indexes', () => {
+    expect(recognizeTrigramIndex([])).toBe(false)
+    expect(
+      recognizeTrigramIndex([
+        index({ key_columns: ['name', 'created_at'] }),
+        index({ key_columns: ['name'], key_prefix: [true] }),
+      ]),
+    ).toBe(false)
+  })
+
+  it('takes a GIN gin_trgm_ops key on the name, whole or for names that are set', () => {
+    expect(recognizeTrigramIndex([trigram()])).toBe(true)
+    expect(recognizeTrigramIndex([trigram({ predicate: '(name IS NOT NULL)' })])).toBe(true)
+  })
+
+  it.each([
+    ['not valid', { valid: false }],
+    ['not ready', { ready: false }],
+    ['not live', { live: false }],
+    ['not a GIN index', { access_method: 'gist' }],
+    ['a GIN index with another operator class', { key_trigram: [false] }],
+    ['a GIN index with an unreadable operator class', { key_trigram: [null] }],
+    ['on another column', { key_columns: ['queue_name'] }],
+    ['on an expression', { key_columns: [null] }],
+    [
+      'on the name only as a later key',
+      { key_columns: ['queue_name', 'name'], key_trigram: [true, true] },
+    ],
+    ['partial on a status', { predicate: "(status = 'ERROR'::text)" }],
+    ['partial on another column', { predicate: '(queue_name IS NOT NULL)' }],
+    ['partial on names that are not set', { predicate: '(name IS NULL)' }],
+  ])('does not take an index that is %s', (_label, overrides) => {
+    expect(recognizeTrigramIndex([trigram(overrides)])).toBe(false)
+  })
+
+  it('lifts no filter and no prefix search, and is read from the same catalog list', () => {
+    expect(recognizeCatalog([trigram()])).toEqual({
+      coverage: noIndexCoverage,
+      prefix: noPrefixCoverage,
+      trigram: true,
     })
   })
 })

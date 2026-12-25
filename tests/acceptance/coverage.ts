@@ -86,6 +86,7 @@ export const featureSweep: Record<ReadFeature, FeatureSweep> = {
   'overview.row-cap': { how: 'swept', reads: ['readOverviewCounts', 'readDurations'] },
   'index.catalog': { how: 'swept', reads: ['readIndexCoverage'] },
   'index.prefix': { how: 'swept', reads: ['readIndexCoverage'] },
+  'index.trigram': { how: 'swept', reads: ['readIndexCoverage'] },
   'communication.totals': { how: 'swept', reads: ['readWorkflowCommunication'] },
   'communication.events': {
     how: 'swept',

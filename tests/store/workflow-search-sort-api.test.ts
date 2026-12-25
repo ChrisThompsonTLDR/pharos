@@ -16,6 +16,7 @@ type Applied = {
   sort: { field: string; direction: string; cap: number } | null
   search: { text: string; mode: string } | null
   searchBounded: boolean
+  trigramIndex: boolean
   bounded: boolean
 }
 
@@ -344,6 +345,15 @@ describe('contains-search through the list endpoint', () => {
     await data.admin((client) => client.query('DROP INDEX dbos.idx_name_created'))
   })
 
+  it('says in every list reply whether the trigram index exists', async () => {
+    expect(applied(await call('GET', '/api/workflows?range=1h')).trigramIndex).toBe(false)
+  })
+
+  it('names the recipe when it refuses a longer range', async () => {
+    const reply = await call('GET', '/api/workflows?range=7d&search=pay&match=contains')
+    expect(String(reply.json.message)).toContain('docs/index-recipes.md')
+  })
+
   it('does not refuse a prefix search at 24 hours, it bounds it by rows', async () => {
     const reply = await call('GET', '/api/workflows?range=24h&search=pay')
     expect(reply.status).toBe(200)
@@ -353,5 +363,76 @@ describe('contains-search through the list endpoint', () => {
   it('refuses contains-search in the facets at a range over an hour like the list does', async () => {
     const reply = await call('GET', '/api/workflow-facets?range=24h&search=pay&match=contains')
     expect(reply.status).toBe(400)
+  })
+})
+
+describe('contains-search through the list endpoint, with the trigram index', () => {
+  const recheck = async () =>
+    expect((await call('POST', '/api/index-coverage/recheck')).status).toBe(200)
+
+  beforeAll(async () => {
+    await data.admin(async (client) => {
+      await client.query('CREATE EXTENSION pg_trgm')
+      await client.query(
+        'CREATE INDEX "any name at all" ON dbos.workflow_status USING gin (name gin_trgm_ops)',
+      )
+    })
+    await recheck()
+  })
+
+  afterAll(async () => {
+    await data.admin((client) => client.query('DROP INDEX dbos."any name at all"'))
+    await recheck()
+  })
+
+  it('finds, counts and sorts the matches of seven days', async () => {
+    const path = '/api/workflows?range=7d&search=PAY&match=contains&total=1'
+    const reply = await call('GET', path)
+    expect(reply.status).toBe(200)
+    expect(ids(reply)).toEqual([
+      'hour-repay',
+      'hour-contains-old',
+      'week-repay',
+      'week-pay-2',
+      'week-pay-1',
+    ])
+    expect(reply.json.total).toEqual({ count: 5, capped: false })
+    expect(applied(reply)).toMatchObject({
+      trigramIndex: true,
+      bounded: false,
+      searchBounded: false,
+      search: { text: 'PAY', mode: 'contains' },
+    })
+    const sorted = await call('GET', `${path}&sort=name`)
+    expect(ids(sorted)).toEqual([
+      'week-pay-2',
+      'week-pay-1',
+      'hour-repay',
+      'hour-contains-old',
+      'week-repay',
+    ])
+  })
+
+  it('counts the same matches in the facets', async () => {
+    const reply = await call('GET', '/api/workflow-facets?range=7d&search=pay&match=contains')
+    expect(reply.status).toBe(200)
+    const name = (reply.json.facets as Record<string, { values: { value: string }[] }>).name
+    expect(name?.values.map((entry) => entry.value).sort()).toEqual([
+      'pay-monthly',
+      'pay-weekly',
+      'repay-card',
+      'repay-old',
+      'repay-weekly',
+    ])
+  })
+
+  it.each(['pa', '---'])('refuses %j over an hour in the list and the facets', async (text) => {
+    for (const path of ['workflows', 'workflow-facets']) {
+      const reply = await call('GET', `/api/${path}?range=7d&search=${text}&match=contains`)
+      expect(reply.status, path).toBe(400)
+      expect(String(reply.json.message), path).toContain('letters (a to z) or digits in a row')
+    }
+    const short = await call('GET', `/api/workflows?range=1h&search=${text}&match=contains`)
+    expect(short.status).toBe(200)
   })
 })

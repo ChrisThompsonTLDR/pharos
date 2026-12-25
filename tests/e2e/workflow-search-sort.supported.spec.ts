@@ -167,6 +167,7 @@ test.describe('search and sort on the list', () => {
   }) => {
     await signIn(page)
     await openList(page, `?range=7d&search=${matching}`)
+    await expect(page.locator(cards).first()).toBeVisible()
     await page.getByLabel('Search match').selectOption('contains')
     await page.locator('[data-action="search"]').click()
     await expect(page).toHaveURL(/match=contains/)
@@ -202,6 +203,43 @@ test.describe('search and sort on the list', () => {
     await expect.poll(() => shownIds(page), { timeout: 20_000 }).toEqual(siblings)
     await openList(page, `?range=7d&search=${oldId(1)}`)
     await expect.poll(() => shownIds(page), { timeout: 20_000 }).toEqual([oldId(1)])
+  })
+
+  test('contains-search keeps the 7 day range once the trigram index exists, and moves a short text to 1 hour', async ({
+    page,
+  }) => {
+    const recheck = async () =>
+      expect((await api(admin, 'POST', '/api/index-coverage/recheck')).status).toBe(200)
+    await withClient(adminFor(clone), async (c) => {
+      await c.query('create extension if not exists pg_trgm')
+      await c.query(
+        'create index e2e_trigram on dbos.workflow_status using gin (name gin_trgm_ops)',
+      )
+    })
+    try {
+      await recheck()
+      await signIn(page)
+      await openList(page, `?range=7d&search=srchold.${tag}`)
+      await expect(page.locator(cards).first()).toBeVisible()
+      await page.getByLabel('Search workflows').fill(`hold.${tag}`)
+      await page.getByLabel('Search match').selectOption('contains')
+      await page.locator('[data-action="search"]').click()
+      await expect(page).toHaveURL(/match=contains/)
+      const range = page.getByLabel('Time range')
+      await expect(range).toHaveValue('7d')
+      await expect
+        .poll(() => shownIds(page), { timeout: 20_000 })
+        .toEqual([oldId(1), oldId(2), oldId(3)])
+      await expect(range.locator('option[value="24h"]')).toBeEnabled()
+      await expect(page.locator('[data-state="contains-limit"]')).toHaveCount(0)
+      await page.getByLabel('Search workflows').fill('ab')
+      await page.locator('[data-action="search"]').click()
+      await expect(range).toHaveValue('1h')
+      await expect(page.locator('[data-state="contains-limit"]')).toContainText('digits in a row')
+    } finally {
+      await withClient(adminFor(clone), (c) => c.query('drop index dbos.e2e_trigram'))
+      await recheck()
+    }
   })
 
   test('blames the search, not the range, when contains-search finds nothing, and clears it', async ({

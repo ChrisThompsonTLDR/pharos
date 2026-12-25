@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import type { WorkflowFilters } from '../../src/server/dbos/filters'
+import { noPrefixCoverage } from '../../src/server/dbos/indexRecipes'
 import {
   type SearchScope,
   searchWindow,
@@ -490,7 +491,7 @@ describe('a complete workflow id with the prefix scan bounded by rows', () => {
   ]
 
   async function through(url: string, text: string, filters: WorkflowFilters = {}) {
-    const window = searchWindow(long, { text, mode: 'prefix' }, { name: false, id: false })
+    const window = searchWindow(long, { text, mode: 'prefix' }, noPrefixCoverage, false)
     expect(window.limited).toBe(true)
     const page = await readWorkflowList(
       url,
@@ -583,11 +584,7 @@ describe('a complete workflow id with the prefix scan bounded by rows', () => {
       { id: 'order-1', createdAt: base + 3 * day, name: 'checkout', status: 'SUCCESS' },
       ...newer,
     ])
-    const window = searchWindow(
-      long,
-      { text: 'order-1', mode: 'prefix' },
-      { name: false, id: false },
-    )
+    const window = searchWindow(long, { text: 'order-1', mode: 'prefix' }, noPrefixCoverage, false)
     const pageOf = (after: Cursor | null) =>
       readWorkflowList(
         url,

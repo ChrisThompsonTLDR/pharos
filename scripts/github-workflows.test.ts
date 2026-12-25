@@ -33,7 +33,9 @@ describe('the GitHub CI', () => {
 })
 
 describe('the GitHub release', () => {
-  const image = release.slice(release.indexOf('\n  image:\n'))
+  const notesAt = release.indexOf('\n  notes:\n')
+  const image = release.slice(release.indexOf('\n  image:\n'), notesAt)
+  const notes = release.slice(notesAt)
   const at = (text: string) => {
     expect(image, text).toContain(text)
     return image.indexOf(text)
@@ -67,13 +69,15 @@ describe('the GitHub release', () => {
     expect(image).toMatch(/^ {4}needs: check$/m)
   })
 
-  it('can write packages in the image job and nothing else, with the built-in token', () => {
+  it('can write packages in the image job and releases in the notes job, with the built-in token', () => {
     expect(release).toMatch(/^permissions:\n {2}contents: read\n\n/m)
     expect(image).toContain(
       '    permissions:\n      contents: read\n      packages: write\n    env:',
     )
-    expect(release.match(/: write$/gm)).toHaveLength(1)
+    expect(notes).toContain('    permissions:\n      contents: write\n    env:')
+    expect(release.match(/: write$/gm)).toHaveLength(2)
     expect([...release.matchAll(/secrets\.(\w+)/g)].map((match) => match[1])).toEqual([
+      'GITHUB_TOKEN',
       'GITHUB_TOKEN',
     ])
   })
@@ -94,5 +98,14 @@ describe('the GitHub release', () => {
       '`ghcr.io/christhompsontldr/pharos:<major>.<minor>`',
     )
     expect(statSync(join(root, 'scripts/verify-image.sh')).mode & 0o111).not.toBe(0)
+  })
+  it('creates the release from the message of an annotated tag, after the image is pushed', () => {
+    expect(notes).toMatch(/^ {4}needs: image$/m)
+    expect(notes).toContain('if .object.type == "tag" then .object.sha else error(')
+    expect(notes).toContain('gh release create "$TAG" --verify-tag')
+    expect(notes).toContain('gh release edit "$TAG"')
+    expect(read('docs/releases.md')).toContain(
+      'https://github.com/christhompsontldr/pharos/releases',
+    )
   })
 })

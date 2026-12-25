@@ -15,7 +15,7 @@ import {
   railFields,
   type WorkflowFilters,
 } from '../dbos/filters'
-import { containsRefusal, type SearchWindow, type WorkflowSearch } from '../dbos/listOrder'
+import type { SearchWindow, WorkflowSearch } from '../dbos/listOrder'
 import {
   InvalidRangeError,
   parseRange,
@@ -126,10 +126,6 @@ export async function facetsEndpoint(deps: FacetsDeps, request: Request): Promis
     filters = parseFilterParams(params)
     expand = parseExpand(params.getAll('expand'))
     search = parseListParams(params).search
-    const refusal = containsRefusal(resolveRange(requested, Date.now()), search)
-    if (refusal !== null) {
-      throw new InvalidRangeError(refusal)
-    }
   } catch (error) {
     if (error instanceof InvalidRangeError || error instanceof InvalidFilterError) {
       return refuse(400, 'bad_request', error.message)
@@ -157,6 +153,9 @@ export async function facetsEndpoint(deps: FacetsDeps, request: Request): Promis
       : noCatalog
     ;({ applied, window } = planBounds(fullRange, filters, search, catalog, deps.scanRows))
   } catch (error) {
+    if (error instanceof InvalidRangeError) {
+      return refuse(400, 'bad_request', error.message)
+    }
     const failure = failureOf('index', error)
     return Response.json(failure, {
       status: facetFailureStatus(failure),

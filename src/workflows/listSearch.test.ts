@@ -50,7 +50,7 @@ describe('search and sort in the address', () => {
 
 describe('changing the search', () => {
   it('sets a prefix search and goes back to the first page', () => {
-    expect(setSearch({ range: '7d' }, 'pay', 'prefix')).toEqual({
+    expect(setSearch({ range: '7d' }, 'pay', 'prefix', false)).toEqual({
       search: 'pay',
       match: undefined,
       after: undefined,
@@ -59,7 +59,7 @@ describe('changing the search', () => {
   })
 
   it('clears the mode with the text', () => {
-    expect(setSearch({ search: 'a', match: 'contains' }, '', 'contains')).toEqual({
+    expect(setSearch({ search: 'a', match: 'contains' }, '', 'contains', false)).toEqual({
       search: undefined,
       match: undefined,
       after: undefined,
@@ -73,7 +73,7 @@ describe('changing the search', () => {
     ['7 days', { range: '7d' }],
     ['a custom range over an hour', { range: 'custom', from: 0, to: 3_600_001 }],
   ])('sets the range to 1 hour when contains-search is chosen on %s', (_, current) => {
-    expect(setSearch(current, 'pay', 'contains')).toEqual({
+    expect(setSearch(current, 'pay', 'contains', false)).toEqual({
       search: 'pay',
       match: 'contains',
       range: '1h',
@@ -88,12 +88,28 @@ describe('changing the search', () => {
     ['1 hour', { range: '1h' }],
     ['a custom range of an hour', { range: 'custom', from: 0, to: 3_600_000 }],
   ])('keeps the range when it is already %s', (_, current) => {
-    expect(setSearch(current, 'pay', 'contains')).toEqual({
+    expect(setSearch(current, 'pay', 'contains', false)).toEqual({
       search: 'pay',
       match: 'contains',
       after: undefined,
       through: undefined,
     })
+  })
+
+  it.each([
+    ['7 days', { range: '7d' }],
+    ['the default range', {}],
+    ['a custom range over an hour', { range: 'custom', from: 0, to: 3_600_001 }],
+  ])('keeps %s when the trigram index serves the text', (_, current) => {
+    expect(setSearch(current, 'pay', 'contains', true)).not.toHaveProperty('range')
+  })
+
+  it('sets the range to 1 hour when the index exists but the text yields no trigram', () => {
+    expect(setSearch({ range: '7d' }, 'ab', 'contains', true)).toMatchObject({ range: '1h' })
+  })
+
+  it('leaves the range to the server while it is not known whether the index exists', () => {
+    expect(setSearch({ range: '7d' }, 'pay', 'contains', null)).not.toHaveProperty('range')
   })
 })
 

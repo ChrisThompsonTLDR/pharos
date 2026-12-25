@@ -29,7 +29,7 @@ import {
   scanBoundWords,
   unindexedFields,
 } from '../server/dbos/filters'
-import { sortLabels } from '../server/dbos/listOrder'
+import { containsLimit, sortLabels } from '../server/dbos/listOrder'
 import { defaultRangePreset } from '../server/dbos/range'
 import { InvalidCursorError, parseCursor } from '../server/workflows/cursor'
 import { type BulkAction, type BulkSelectionRequest, filterQueryOf } from '../workflows/bulkActions'
@@ -293,6 +293,8 @@ function WorkflowsScreen() {
   const liftedBy = first?.applied.liftedBy ?? []
   const bounded = first?.applied.bounded ?? false
   const searchBounded = list.search !== null && (first?.applied.searchBounded ?? false)
+  const trigramIndex = first?.applied.trigramIndex ?? null
+  const containsLimited = trigramIndex === null ? null : containsLimit(list.search, trigramIndex)
   const scan: ScanBound | null =
     first === undefined
       ? { workflows: null, since: null }
@@ -334,7 +336,7 @@ function WorkflowsScreen() {
     applicationsNote,
     application: search.application ?? '',
     limitedBy,
-    containsSearch: list.search?.mode === 'contains',
+    containsLimit: containsLimited,
     searchBounded,
     scan,
   })
@@ -447,12 +449,14 @@ function WorkflowsScreen() {
         <ListControls
           search={list.search}
           sort={list.sort}
-          onSearch={(text, mode) => changeFilters((previous) => setSearch(previous, text, mode))}
+          onSearch={(text, mode) =>
+            changeFilters((previous) => setSearch(previous, text, mode, trigramIndex))
+          }
           onSort={(field, direction) => changeFilters(() => setSort(field, direction))}
         />
         <ListOrderNotices
           sort={list.sort === null ? null : (first?.applied.sort ?? null)}
-          search={list.search}
+          containsLimit={containsLimited}
           searchBounded={searchBounded}
           scan={scan}
         />
@@ -495,7 +499,7 @@ function WorkflowsScreen() {
             search={list.search}
             onClearSearch={() => {
               removedControl.current = true
-              changeFilters((previous) => setSearch(previous, '', 'prefix'))
+              changeFilters((previous) => setSearch(previous, '', 'prefix', trigramIndex))
             }}
           />
         )}

@@ -35,7 +35,10 @@ describe('the search and sort controls', () => {
 
   it('say in words why a step count sort covers only 1,000 workflows', () => {
     const html = renderToString(
-      <ListOrderNotices sort={{ field: 'steps', direction: 'desc', cap: 1_000 }} search={null} />,
+      <ListOrderNotices
+        sort={{ field: 'steps', direction: 'desc', cap: 1_000 }}
+        containsLimit={null}
+      />,
     )
     expect(html).toContain('newest 1,000 matching workflows')
     expect(html).toContain('counts the steps of every workflow')
@@ -66,7 +69,10 @@ describe('the list controls on a phone', () => {
 describe('the notices about a sort and a search', () => {
   it('say a sort covers only the newest matching workflows up to the cap', () => {
     const html = renderToString(
-      <ListOrderNotices sort={{ field: 'name', direction: 'asc', cap: 10_000 }} search={null} />,
+      <ListOrderNotices
+        sort={{ field: 'name', direction: 'asc', cap: 10_000 }}
+        containsLimit={null}
+      />,
     )
     expect(html).toContain('data-state="sorted-within"')
     expect(html).toContain('Sorted within the newest 10,000 matching workflows.')
@@ -74,35 +80,37 @@ describe('the notices about a sort and a search', () => {
 
   it('use the cap the server applied', () => {
     const html = renderToString(
-      <ListOrderNotices sort={{ field: 'name', direction: 'asc', cap: 30 }} search={null} />,
+      <ListOrderNotices sort={{ field: 'name', direction: 'asc', cap: 30 }} containsLimit={null} />,
     )
     expect(html).toContain('Sorted within the newest 30 matching workflows.')
   })
 
-  it('say contains-search is limited to the last hour and why', () => {
-    const html = renderToString(
-      <ListOrderNotices sort={null} search={{ text: 'pay', mode: 'contains' }} />,
-    )
+  it('say contains-search is limited to the last hour and name the recipe that lifts it', () => {
+    const html = renderToString(<ListOrderNotices sort={null} containsLimit="no-index" />)
     expect(html).toContain('data-state="contains-limit"')
     expect(html).toContain('limited to the last 1 hour')
-    expect(html).toContain('index')
+    expect(html).toContain('docs/index-recipes.md')
+  })
+
+  it('say a text with no trigram is limited and ask for a longer one', () => {
+    const html = renderToString(<ListOrderNotices sort={null} containsLimit="no-trigram" />)
+    expect(html).toContain('data-state="contains-limit"')
+    expect(html).toContain('3 letters (a to z) or digits in a row')
   })
 
   it('say a sort can move a changing workflow between pages', () => {
     const html = renderToString(
-      <ListOrderNotices sort={{ field: 'status', direction: 'asc', cap: 10 }} search={null} />,
+      <ListOrderNotices
+        sort={{ field: 'status', direction: 'asc', cap: 10 }}
+        containsLimit={null}
+      />,
     )
     expect(html).toContain('can move between pages')
   })
 
   it('say a prefix search covers only the newest rows, why, what lifts it, and that a whole id is found at any range', () => {
     const html = renderToString(
-      <ListOrderNotices
-        sort={null}
-        search={{ text: 'pay', mode: 'prefix' }}
-        searchBounded
-        scan={bound}
-      />,
+      <ListOrderNotices sort={null} containsLimit={null} searchBounded scan={bound} />,
     )
     expect(html).toContain('data-state="prefix-limit"')
     expect(html).toContain(scanBoundWords(bound))
@@ -110,10 +118,7 @@ describe('the notices about a sort and a search', () => {
     expect(html).toContain('complete workflow id is found at any range')
   })
 
-  it('say nothing for a prefix search or no sort', () => {
-    expect(
-      renderToString(<ListOrderNotices sort={null} search={{ text: 'pay', mode: 'prefix' }} />),
-    ).toBe('')
-    expect(renderToString(<ListOrderNotices sort={null} search={null} />)).toBe('')
+  it('say nothing when no limit applies and no sort is chosen', () => {
+    expect(renderToString(<ListOrderNotices sort={null} containsLimit={null} />)).toBe('')
   })
 })

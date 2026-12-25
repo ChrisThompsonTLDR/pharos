@@ -178,13 +178,15 @@ function RootComponent() {
   }
   const [workflowScope, setWorkflowScope] = useState<WorkflowScope | null>(null)
   const limitedBy = workflowScope?.limitedBy ?? []
-  const containsSearch = workflowScope?.containsSearch ?? false
+  const containsLimit = workflowScope?.containsLimit ?? null
   const searchBounded = workflowScope?.searchBounded ?? false
   const scan = workflowScope?.scan ?? null
   const rangeLimitNotes = [
-    ...(containsSearch ? [containsLimitMessage()] : []),
-    ...(!containsSearch && searchBounded ? [prefixLimitMessage(scan)] : []),
-    ...(!containsSearch && limitedBy.length > 0 ? [unindexedLimitMessage(limitedBy, scan)] : []),
+    ...(containsLimit !== null ? [containsLimitMessage(containsLimit)] : []),
+    ...(containsLimit === null && searchBounded ? [prefixLimitMessage(scan)] : []),
+    ...(containsLimit === null && limitedBy.length > 0
+      ? [unindexedLimitMessage(limitedBy, scan)]
+      : []),
   ]
   const scope: Partial<ShellSession> = {
     applications: workflowScope?.applications ?? [],
@@ -196,7 +198,7 @@ function RootComponent() {
         to: '.',
         search: (previous: Record<string, unknown>) => ({ ...previous, ...setApplication(name) }),
       }),
-    disabledRanges: containsSearch ? ['24h', '7d'] : [],
+    disabledRanges: containsLimit !== null ? ['24h', '7d'] : [],
     rangeLimitNote: rangeLimitNotes.length === 0 ? undefined : rangeLimitNotes.join(' '),
   }
   const [switchError, setSwitchError] = useState<string | undefined>(undefined)

@@ -74,6 +74,7 @@ export const readFeatures = [
   'overview.scan-bound',
   'index.catalog',
   'index.prefix',
+  'index.trigram',
   'communication.totals',
   'communication.events',
   'communication.history',

@@ -9,12 +9,7 @@ import {
 } from '../dbos/errors'
 import type { FilterField, WorkflowFilters } from '../dbos/filters'
 import { maxLoadedPayloadBytes } from '../dbos/limits'
-import {
-  containsRefusal,
-  sortCapFor,
-  type WorkflowSearch,
-  type WorkflowSort,
-} from '../dbos/listOrder'
+import { sortCapFor, type WorkflowSearch, type WorkflowSort } from '../dbos/listOrder'
 import { InvalidRangeError, parseRange, type RangeRequest, resolveRange } from '../dbos/range'
 import {
   inlinePayloadLimitBytes,
@@ -40,7 +35,7 @@ import { indexCoverage } from '../indexes/coverage'
 import { type Cursor, InvalidCursorError, parseCursor } from './cursor'
 import { InvalidFilterError, parseFilterParams } from './filterParams'
 import { parseListParams } from './listParams'
-import { needsCatalog, noCatalog, planBounds } from './plan'
+import { planBounds } from './plan'
 import { cachedScanProbe } from './scanProbe'
 
 export const pageSize = 50
@@ -65,6 +60,7 @@ export type WorkflowListResponse = {
     sort: (WorkflowSort & { cap: number }) | null
     search: WorkflowSearch | null
     searchBounded: boolean
+    trigramIndex: boolean
     scanRows: number
     scanCut: boolean | null
     scanSince: number | null
@@ -178,10 +174,6 @@ export async function listEndpoint(deps: ConnectionDeps, request: Request): Prom
     const lists = parseListParams(params)
     search = lists.search
     sort = lists.sort
-    const refusal = containsRefusal(range, search)
-    if (refusal !== null) {
-      throw new InvalidRangeError(refusal)
-    }
     const cursor = params.get('after')
     if (cursor !== null) {
       if (sort === null) {
@@ -208,9 +200,11 @@ export async function listEndpoint(deps: ConnectionDeps, request: Request): Prom
   const wantsTotal = params.get('total') === '1'
   const settings = { statementTimeoutMs: deps.statementTimeoutMs, poolSize: deps.poolSize }
   try {
-    const catalog = needsCatalog(filters, search)
-      ? await indexCoverage.get(target.readUrl, settings, deps.indexRecheckSeconds * 1000)
-      : noCatalog
+    const catalog = await indexCoverage.get(
+      target.readUrl,
+      settings,
+      deps.indexRecheckSeconds * 1000,
+    )
     const { applied, window, scan } = planBounds(range, filters, search, catalog, deps.scanRows)
     let since = carriedSince
     let probe: ScanProbe | null = null
@@ -257,12 +251,16 @@ export async function listEndpoint(deps: ConnectionDeps, request: Request): Prom
         sort: sort === null ? null : { ...sort, cap: sortCapFor(sort.field, deps.sortCap) },
         search,
         searchBounded: window.limited,
+        trigramIndex: catalog.trigram,
         scanRows: deps.scanRows,
         scanCut: shownProbe === null ? null : shownProbe.cut,
         scanSince: shownProbe === null ? null : shownProbe.since,
       },
     })
   } catch (error) {
+    if (error instanceof InvalidRangeError) {
+      return refuse(400, 'bad_request', error.message)
+    }
     return readFailure('the workflow list', error)
   }
 }

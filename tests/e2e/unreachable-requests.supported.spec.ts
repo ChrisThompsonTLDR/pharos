@@ -102,6 +102,32 @@ test.describe('requests the interface must never be able to send', () => {
     expect(allowed.status).toBe(200)
   })
 
+  test('a contains search over 7 days is accepted with the trigram index, and refused for a text it cannot serve', async () => {
+    const recheck = async () =>
+      expect((await api(admin, 'POST', '/api/index-coverage/recheck')).status).toBe(200)
+    await withClient(urlWithDatabase(stack.adminUrl, clone), async (c) => {
+      await c.query('create extension if not exists pg_trgm')
+      await c.query(
+        'create index e2e_trigram on dbos.workflow_status using gin (name gin_trgm_ops)',
+      )
+    })
+    try {
+      await recheck()
+      for (const path of ['workflows', 'workflow-facets']) {
+        const served = await api(admin, 'GET', `/api/${path}?range=7d&search=zzz&match=contains`)
+        expect(served.status, path).toBe(200)
+        const refused = await api(admin, 'GET', `/api/${path}?range=7d&search=zz&match=contains`)
+        expect(refused.status, path).toBe(400)
+        expect(String(refused.json.message), path).toContain('digits in a row')
+      }
+    } finally {
+      await withClient(urlWithDatabase(stack.adminUrl, clone), (c) =>
+        c.query('drop index dbos.e2e_trigram'),
+      )
+      await recheck()
+    }
+  })
+
   test('an unindexed filter over 7 days and over a custom year is bounded by rows and keeps its range', async () => {
     const now = Date.now()
     const year = 365 * day

@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Info, Search, SlidersHorizontal } from
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import type { ScanBound } from '../../server/dbos/filters'
 import {
+  type ContainsLimit,
   containsLimitMessage,
   prefixLimitMessage,
   type SearchMode,
@@ -158,8 +159,8 @@ export function ListControls({
       </button>
       <SortSelect sort={sort} onSort={onSort} className={`${control} ${optionClass}`} />
       <p id={hintId} className={`basis-full text-[12px] text-muted ${optionClass}`}>
-        Starts with matches a name or id, case sensitive. Contains matches a name within the last
-        hour.
+        Starts with matches a name or id, case sensitive. Contains matches text inside a name,
+        within the last hour unless a trigram index can serve the search.
       </p>
       {sort !== null && (
         <button
@@ -183,29 +184,28 @@ export function ListControls({
 
 export function ListOrderNotices({
   sort,
-  search,
+  containsLimit,
   searchBounded = false,
   scan = null,
 }: {
   sort: (WorkflowSort & { cap: number }) | null
-  search: WorkflowSearch | null
+  containsLimit: ContainsLimit | null
   searchBounded?: boolean
   scan?: ScanBound | null
 }) {
-  const contains = search !== null && search.mode === 'contains'
-  if (sort === null && !contains && !searchBounded) {
+  if (sort === null && containsLimit === null && !searchBounded) {
     return null
   }
   return (
     <div className="mb-3 flex flex-col gap-2">
-      {contains && (
+      {containsLimit !== null && (
         <p
           role="status"
           data-state="contains-limit"
           className="flex items-start gap-2 rounded-ui border border-info bg-surface px-3 py-2"
         >
           <Info aria-hidden="true" size={16} className="mt-[2px] shrink-0 text-info" />
-          <span>{containsLimitMessage()}</span>
+          <span>{containsLimitMessage(containsLimit)}</span>
         </p>
       )}
       {searchBounded && (

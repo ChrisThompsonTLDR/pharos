@@ -41,9 +41,15 @@ import {
   detectableFields,
   indexRecipes,
   recognizeIndexCoverage,
+  recognizeTrigramIndex,
 } from '../src/server/dbos/indexRecipes'
 import { maxLoadedPayloadBytes } from '../src/server/dbos/limits'
-import { containsLimitMs, maxSortCap, stepsSortCap } from '../src/server/dbos/listOrder'
+import {
+  containsLimitMs,
+  maxSortCap,
+  minTrigramRun,
+  stepsSortCap,
+} from '../src/server/dbos/listOrder'
 import {
   countCap,
   executorScanCap,
@@ -307,6 +313,7 @@ describe('the documented index recipes match what index detection recognizes', (
         key_columns: [recipe.column, 'created_at'],
         key_defaults: [true, true],
         key_prefix: [false, false],
+        key_trigram: [false, false],
         predicate: recipe.predicateColumn === undefined ? null : `(${recipe.column} IS NOT NULL)`,
         access_method: 'btree',
         valid: true,
@@ -327,9 +334,68 @@ describe('the documented index recipes match what index detection recognizes', (
     }
   })
 
-  it('warns that the write cost was not measured and states the measured total', () => {
-    expect(recipes).toContain('write cost of these indexes on your application')
-    expect(recipes).toContain('was not measured')
+  it('documents the trigram index as the seventh recipe, in the form the code recognizes', () => {
+    const blocks = sqlBlocks(recipes)
+    expect(blocks).toHaveLength(4)
+    expect(statements(blocks[2] as string)).toEqual(['CREATE EXTENSION IF NOT EXISTS pg_trgm'])
+    const [statement, ...others] = statements(blocks[3] as string)
+    expect(others).toEqual([])
+    const match =
+      /^CREATE INDEX CONCURRENTLY \w+ ON dbos\.workflow_status USING (\w+) \((\w+) (\w+)\)$/.exec(
+        statement as string,
+      )
+    expect(match?.[3]).toBe('gin_trgm_ops')
+    expect(
+      recognizeTrigramIndex([
+        {
+          key_columns: [match?.[2] as string],
+          key_defaults: [false],
+          key_prefix: [false],
+          key_trigram: [true],
+          predicate: null,
+          access_method: match?.[1] as string,
+          valid: true,
+          ready: true,
+          live: true,
+        },
+      ]),
+    ).toBe(true)
+  })
+
+  it('states the text a contains-search needs where it states the limit', () => {
+    const rule = `at least ${minTrigramRun} letters (a to z) or digits in a row`
+    for (const text of [readme, operations, recipes]) {
+      expect(text).toContain(rule)
+    }
+    expect(recipes).toContain('10 million rows were not measured')
+  })
+
+  it('states the measured write cost of each recipe and of all six', () => {
+    expect(recipes).not.toMatch(/write cost[^.]*was not measured/)
+    const [, cost = ''] = recipes.split("### What they cost your application's writes")
+    const wal = (label: string) => {
+      const found = new RegExp(`^\\| ${label} \\| ([0-9,]+) bytes \\| (?:([0-9]+)%)?`, 'm').exec(
+        cost,
+      )
+      expect(found, label).not.toBeNull()
+      return { bytes: Number(found?.[1]?.replace(',', '')), added: Number(found?.[2] ?? 0) }
+    }
+    const base = wal("The SDK's only").bytes
+    for (const recipe of [
+      'user',
+      'queue',
+      'name',
+      'status',
+      'application version',
+      'executor',
+      'all six',
+    ]) {
+      const { bytes, added } = wal(`With ${recipe}`)
+      expect(added, recipe).toBe(Math.round((bytes / base - 1) * 100))
+    }
+  })
+
+  it('states the measured sizes, their total and the build times', () => {
     const rows = recipes
       .split('\n')
       .filter((line) => /^\| (name|executor|application version|status|queue|user) \|/.test(line))

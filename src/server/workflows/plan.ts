@@ -28,7 +28,11 @@ import { parseListParams } from './listParams'
 const asOfFutureMs = 60_000
 const asOfPastMs = 3_600_000
 
-export const noCatalog: CatalogCoverage = { coverage: noIndexCoverage, prefix: noPrefixCoverage }
+export const noCatalog: CatalogCoverage = {
+  coverage: noIndexCoverage,
+  prefix: noPrefixCoverage,
+  trigram: false,
+}
 
 function pinnedAsOf(value: string, now: number): number {
   const asOf = Number(value)
@@ -81,10 +85,6 @@ export function parseListRequest(
     asOfMs,
   )
   const { search, sort } = parseListParams(params)
-  const refusal = containsRefusal(range, search)
-  if (refusal !== null) {
-    throw new InvalidRangeError(refusal)
-  }
   let after: Cursor | null = null
   let offset = 0
   const cursor = params.get('after')
@@ -109,7 +109,7 @@ export function parseListRequest(
 }
 
 export function needsCatalog(filters: WorkflowFilters, search: WorkflowSearch | null): boolean {
-  return filtersNeedCoverage(filters) || search?.mode === 'prefix'
+  return filtersNeedCoverage(filters) || search !== null
 }
 
 export type ListPlan = { applied: Bounded; window: SearchWindow; scan: number | null }
@@ -121,8 +121,12 @@ export function planBounds(
   catalog: CatalogCoverage,
   scanRows: number,
 ): ListPlan {
+  const refusal = containsRefusal(range, search, catalog.trigram)
+  if (refusal !== null) {
+    throw new InvalidRangeError(refusal)
+  }
   const applied = boundFilters(filters, catalog.coverage)
-  const window = searchWindow(range, search, catalog.prefix)
+  const window = searchWindow(range, search, catalog.prefix, catalog.trigram)
   return { applied, window, scan: applied.bounded || window.limited ? scanRows : null }
 }
 
@@ -133,7 +137,7 @@ export type FacetsRequest = {
   search: WorkflowSearch | null
 }
 
-export function parseFacetsRequest(params: URLSearchParams, nowMs: number): FacetsRequest {
+export function parseFacetsRequest(params: URLSearchParams): FacetsRequest {
   const requested = parseRange({
     range: params.get('range') ?? undefined,
     from: params.get('from') ?? undefined,
@@ -142,9 +146,5 @@ export function parseFacetsRequest(params: URLSearchParams, nowMs: number): Face
   const filters = parseFilterParams(params)
   const expand = parseExpand(params.getAll('expand'))
   const { search } = parseListParams(params)
-  const refusal = containsRefusal(resolveRange(requested, nowMs), search)
-  if (refusal !== null) {
-    throw new InvalidRangeError(refusal)
-  }
   return { requested, filters, expand, search }
 }

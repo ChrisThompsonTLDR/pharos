@@ -293,6 +293,34 @@ describe('the per-value index scans of a list whose filters have a recipe index'
     expect(plain.statement.orderedScan).toBe(false)
   })
 
+  it('leaves an indexed filter to the planner, bitmap scans on, beside a search the trigram index serves', () => {
+    const filters = { name: ['x'] }
+    const contains = { text: 'pay', mode: 'contains' } as const
+    const served = { ...contains, trigram: true } as const
+    const queriesOf = (search: typeof contains | typeof served) => [
+      listWorkflowsQuery(range, null, 50, filters, search),
+      sortedWorkflowsQuery(
+        range,
+        { field: 'name', direction: 'asc' },
+        10_000,
+        0,
+        50,
+        filters,
+        search,
+      ),
+      cappedCountQuery(range, 10_000, filters, search),
+    ]
+    for (const query of queriesOf(served)) {
+      expect(query.statement.orderedScan).toBe(false)
+      expect(query.statement.text).toContain('name = ANY(')
+      expect(query.statement.text).toContain('name ILIKE')
+      expect(query.statement.text).not.toContain('unnest')
+    }
+    for (const query of queriesOf(contains)) {
+      expect(query.statement.orderedScan).toBe(true)
+    }
+  })
+
   it('does not use a per-value scan without an indexed filter', () => {
     const text = listWorkflowsQuery(range, null, 50, { status: ['ERROR'] }).statement.text
     expect(text).not.toContain('unnest')

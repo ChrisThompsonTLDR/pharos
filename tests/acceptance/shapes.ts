@@ -103,6 +103,7 @@ const hour = 3_600_000
 const day = 86_400_000
 const bothPhases: readonly Phase[] = ['sdk', 'recipes']
 const sdkOnly: readonly Phase[] = ['sdk']
+const recipesOnly: readonly Phase[] = ['recipes']
 
 type RangeSpec =
   | { key: '1h' | '24h' | '7d'; preset: true }
@@ -180,6 +181,7 @@ type ListResult = Awaited<ReturnType<typeof readWorkflowList>>
 const recipeCatalog: CatalogCoverage = {
   coverage: { name: 'full', applicationVersion: 'full', executor: 'full', user: 'set-values' },
   prefix: { name: true, id: true },
+  trigram: true,
 }
 
 type PlanSeen = { parsed: ReturnType<typeof parseListRequest>; plan: ReturnType<typeof planBounds> }
@@ -243,12 +245,9 @@ async function execList(
 async function execFacets(ctx: Ctx, entries: Entries): Promise<void> {
   const params = new URLSearchParams(entries)
   const now = anchorOf(params, ctx)
-  const parsed = parseFacetsRequest(params, now)
+  const parsed = parseFacetsRequest(params)
   const fullRange = resolveRange(parsed.requested, now)
   observe(ctx, fullRange)
-  if (ctx.dry === true) {
-    return
-  }
   const catalog = await catalogFor(ctx, parsed.filters, parsed.search)
   const { window } = planBounds(
     fullRange,
@@ -257,6 +256,9 @@ async function execFacets(ctx: Ctx, entries: Entries): Promise<void> {
     catalog,
     appConfig.scanRows,
   )
+  if (ctx.dry === true) {
+    return
+  }
   const digest = ctx.url
   const limit = overviewConcurrency(appConfig.poolSize)
   await Promise.all([
@@ -715,6 +717,73 @@ for (const search of containsCases) {
     })
   }
 }
+type LongContainsCase = { label: string; ranges: readonly string[]; entries: (f: Facts) => Entries }
+const longContainsRanges = ['24h', '7d', 'c-365d'] as const
+const longContainsCases: LongContainsCase[] = [
+  { label: 'common', ranges: longContainsRanges, entries: () => [['search', '000']] },
+  { label: 'rare', ranges: longContainsRanges, entries: () => [['search', 'rare_1']] },
+  { label: 'none', ranges: longContainsRanges, entries: () => [['search', 'zzz']] },
+  {
+    label: 'status',
+    ranges: ['7d'],
+    entries: () => [
+      ['search', '000'],
+      ['status', 'ERROR'],
+    ],
+  },
+  {
+    label: 'user',
+    ranges: ['7d'],
+    entries: (f) => [
+      ['search', 'rare_1'],
+      ['user', at(f.users, 0)],
+    ],
+  },
+  {
+    label: 'sort',
+    ranges: ['7d'],
+    entries: () => [
+      ['search', '000'],
+      ['sort', 'name'],
+    ],
+  },
+]
+
+function servedByTrigram({ parsed, plan }: PlanSeen): void {
+  if (plan.window.scope?.trigram !== true || plan.scan !== null) {
+    throw new Error(
+      `the contains search ${JSON.stringify(parsed.search)} is not served by the trigram index`,
+    )
+  }
+}
+for (const search of longContainsCases) {
+  for (const rangeKey of search.ranges) {
+    const id = `list/contains-indexed/${search.label}/${rangeKey}`
+    add({
+      id,
+      area: 'list',
+      covers: listCovers,
+      dims: {
+        range: rangeKey,
+        search: 'contains',
+        kind: 'contains-indexed',
+        value: search.label,
+      },
+      phases: recipesOnly,
+      run: (ctx, k) =>
+        execList(
+          ctx,
+          [
+            ...rangeEntries(spec(rangeKey), ctx, id, k),
+            ...search.entries(ctx.facts),
+            ['match', 'contains'],
+            ['total', '1'],
+          ],
+          { assert: servedByTrigram },
+        ),
+    })
+  }
+}
 const searchMixes: { label: string; range: string; entries: Entries }[] = [
   {
     label: 'prefix-status',
@@ -940,8 +1009,6 @@ for (const bound of boundCases) {
   }
 }
 
-const recipesOnly: readonly Phase[] = ['recipes']
-
 type IndexedCase = {
   label: string
   entries: (f: Facts, k: number) => Entries
@@ -1018,22 +1085,36 @@ for (const indexed of indexedCases) {
   }
 }
 
-type BulkCase = { label: string; entries: (f: Facts, k: number) => Entries }
+type BulkCase = {
+  label: string
+  entries: (f: Facts, k: number) => Entries
+  ranges?: readonly string[]
+  phases?: readonly Phase[]
+}
 const bulkCases: BulkCase[] = [
   { label: 'all', entries: () => [] },
   { label: 'status-error', entries: () => [['status', 'ERROR']] },
   { label: 'name-common', entries: (f, k) => [['name', at(f.commonNames, k)]] },
   { label: 'search-prefix', entries: () => [['search', 'wf_0']] },
+  {
+    label: 'search-contains',
+    entries: () => [
+      ['search', 'rare_1'],
+      ['match', 'contains'],
+    ],
+    ranges: ['7d', 'c-365d'],
+    phases: recipesOnly,
+  },
 ]
 for (const bulk of bulkCases) {
-  for (const rangeKey of ['1h', '24h', '7d', 'c-365d']) {
+  for (const rangeKey of bulk.ranges ?? ['1h', '24h', '7d', 'c-365d']) {
     const id = `bulk/matches/${bulk.label}/${rangeKey}`
     const shape: Shape = {
       id,
       area: 'bulk',
       covers: readsOnly('readBulkMatches'),
       dims: { range: rangeKey, kind: 'bulk-matches', value: bulk.label },
-      phases: bothPhases,
+      phases: bulk.phases ?? bothPhases,
       run: async (ctx, k) => {
         const params = new URLSearchParams([
           ...rangeEntries(spec(rangeKey), ctx, id, k),
@@ -1168,6 +1249,25 @@ for (const search of [...prefixCases.slice(0, 4), ...containsCases]) {
         ...(search.mode === 'contains' ? ([['match', 'contains']] as Entries) : []),
       ]),
   })
+}
+
+for (const search of longContainsCases.slice(0, 3)) {
+  for (const rangeKey of ['24h', '7d']) {
+    const id = `facets/contains-indexed/${search.label}/${rangeKey}`
+    add({
+      id,
+      area: 'facets',
+      covers: facetCovers,
+      dims: { range: rangeKey, search: 'contains', kind: 'facets-contains-indexed' },
+      phases: recipesOnly,
+      run: (ctx, k) =>
+        execFacets(ctx, [
+          ...rangeEntries(spec(rangeKey), ctx, id, k),
+          ...search.entries(ctx.facts),
+          ['match', 'contains'],
+        ]),
+    })
+  }
 }
 
 for (const rangeKey of ['1h', '24h', '7d']) {

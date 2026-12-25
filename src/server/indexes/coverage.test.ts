@@ -11,7 +11,7 @@ const settings = { statementTimeoutMs: 1_000, poolSize: 1 }
 const indexed: IndexCoverage = { ...noIndexCoverage, name: 'full' }
 
 function catalog(coverage: IndexCoverage): CatalogCoverage {
-  return { coverage, prefix: noPrefixCoverage }
+  return { coverage, prefix: noPrefixCoverage, trigram: false }
 }
 
 function store(results: IndexCoverage[], clock: { now: number }) {

@@ -1,12 +1,11 @@
 import type { ConnectionDeps } from '../connections/endpoints'
 import type { WorkflowFilters } from '../dbos/filters'
-import { containsRefusal } from '../dbos/listOrder'
 import { InvalidRangeError, parseRange, type RangeRequest, resolveRange } from '../dbos/range'
 import { type BulkMatches, readBulkMatches } from '../dbos/read'
 import { indexCoverage } from '../indexes/coverage'
 import { InvalidFilterError, parseFilterParams } from './filterParams'
 import { parseListParams } from './listParams'
-import { needsCatalog, noCatalog, planBounds } from './plan'
+import { type ListPlan, needsCatalog, noCatalog, planBounds } from './plan'
 import { cachedScanProbe } from './scanProbe'
 
 export class BulkFilterError extends Error {
@@ -51,10 +50,6 @@ export const resolveFilterSelection: FilterResolver = async (deps, readUrl, quer
     })
     range = resolveRange(requested, asOfMs)
     search = parseListParams(params).search
-    const refusal = containsRefusal(range, search)
-    if (refusal !== null) {
-      throw new InvalidRangeError(refusal)
-    }
     filters = parseFilterParams(params)
   } catch (error) {
     if (error instanceof InvalidRangeError || error instanceof InvalidFilterError) {
@@ -66,7 +61,16 @@ export const resolveFilterSelection: FilterResolver = async (deps, readUrl, quer
   const catalog = needsCatalog(filters, search)
     ? await indexCoverage.get(readUrl, settings, deps.indexRecheckSeconds * 1000)
     : noCatalog
-  const { applied, window, scan } = planBounds(range, filters, search, catalog, deps.scanRows)
+  let plan: ListPlan
+  try {
+    plan = planBounds(range, filters, search, catalog, deps.scanRows)
+  } catch (error) {
+    if (error instanceof InvalidRangeError) {
+      throw new BulkFilterError(error.message)
+    }
+    throw error
+  }
+  const { applied, window, scan } = plan
   const matches = await readBulkMatches(
     readUrl,
     { range: window.range, filters, search: window.scope, cap: deps.bulkCap, scan },

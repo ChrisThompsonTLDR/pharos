@@ -1,4 +1,5 @@
 import {
+  containsLimit,
   containsLimitMs,
   defaultDirection,
   type SearchMode,
@@ -107,7 +108,12 @@ function spanMs(current: Record<string, unknown>): number {
   return 604_800_000
 }
 
-export function setSearch(current: Record<string, unknown>, text: string, mode: SearchMode): Patch {
+export function setSearch(
+  current: Record<string, unknown>,
+  text: string,
+  mode: SearchMode,
+  trigramIndex: boolean | null,
+): Patch {
   if (text === '') {
     return { search: undefined, match: undefined, ...noPosition }
   }
@@ -116,7 +122,11 @@ export function setSearch(current: Record<string, unknown>, text: string, mode: 
     match: mode === 'contains' ? 'contains' : undefined,
     ...noPosition,
   }
-  if (mode === 'contains' && spanMs(current) > containsLimitMs) {
+  if (
+    trigramIndex !== null &&
+    containsLimit({ text, mode }, trigramIndex) !== null &&
+    spanMs(current) > containsLimitMs
+  ) {
     return { ...patch, range: '1h', from: undefined, to: undefined }
   }
   return patch

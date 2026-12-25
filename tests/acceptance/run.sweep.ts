@@ -172,6 +172,7 @@ it(
       before.coverage,
     )
     expect(sdk.prefix).toEqual(before.prefix)
+    expect(sdk.trigram).toBe(before.trigram)
     if (wanted.includes('sdk')) {
       await runPhase('sdk')
     }
@@ -182,11 +183,21 @@ it(
       chosen.some((shape) => shape.phases.includes('recipes'))
     ) {
       const blocks = sqlBlocks(readFileSync(join(root, 'docs', 'index-recipes.md'), 'utf8'))
+      const [filterBlock, prefixBlock, extensionBlock, trigramBlock] = blocks
+      if (
+        filterBlock === undefined ||
+        prefixBlock === undefined ||
+        extensionBlock === undefined ||
+        trigramBlock === undefined
+      ) {
+        throw new Error('docs/index-recipes.md does not hold the four recipe blocks')
+      }
       const recipes: RecipeRecord[] = []
       await withAdmin(adminDatabaseUrl, async (client) => {
         await client.query("SET maintenance_work_mem = '768MB'")
         await client.query('SET max_parallel_maintenance_workers = 2')
-        for (const statement of blocks.slice(0, 2).flatMap(statements)) {
+        await client.query(extensionBlock)
+        for (const statement of [filterBlock, prefixBlock, trigramBlock].flatMap(statements)) {
           const name = /INDEX CONCURRENTLY (\w+)/.exec(statement)?.[1]
           if (name === undefined) {
             throw new Error(`a recipe statement names no index: ${statement}`)
@@ -225,6 +236,7 @@ it(
         name: true,
         id: true,
       })
+      expect(after.trigram, 'the app did not recognize the trigram index').toBe(true)
       await runPhase('recipes')
     }
 
