@@ -76,7 +76,7 @@ export class IndexCoverageStore {
   }
 }
 
-const sharedKey = Symbol.for('dbos-ui.index-coverage')
+const sharedKey = Symbol.for('pharos.index-coverage')
 const shared = globalThis as typeof globalThis & { [sharedKey]?: IndexCoverageStore }
 
 shared[sharedKey] ??= new IndexCoverageStore()

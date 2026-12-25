@@ -130,7 +130,7 @@ it(
       }
     })
     const roUrl = new URL(adminDatabaseUrl)
-    roUrl.username = 'dbosui_ro'
+    roUrl.username = 'pharos_ro'
     roUrl.password = password
     const ctx = {
       url: roUrl.toString(),

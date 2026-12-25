@@ -32,11 +32,11 @@ function nodesOf(node: PlanNode): PlanNode[] {
 let db: DbosDatabase
 
 const recipes = [
-  'CREATE INDEX dbosui_ws_name_created ON dbos.workflow_status (name, created_at DESC)',
-  'CREATE INDEX dbosui_ws_executor_created ON dbos.workflow_status (executor_id, created_at DESC)',
-  'CREATE INDEX dbosui_ws_version_created ON dbos.workflow_status (application_version, created_at DESC)',
-  'CREATE INDEX dbosui_ws_status_created ON dbos.workflow_status (status, created_at DESC)',
-  'CREATE INDEX dbosui_ws_user_created ON dbos.workflow_status (authenticated_user, created_at DESC) WHERE authenticated_user IS NOT NULL',
+  'CREATE INDEX pharos_ws_name_created ON dbos.workflow_status (name, created_at DESC)',
+  'CREATE INDEX pharos_ws_executor_created ON dbos.workflow_status (executor_id, created_at DESC)',
+  'CREATE INDEX pharos_ws_version_created ON dbos.workflow_status (application_version, created_at DESC)',
+  'CREATE INDEX pharos_ws_status_created ON dbos.workflow_status (status, created_at DESC)',
+  'CREATE INDEX pharos_ws_user_created ON dbos.workflow_status (authenticated_user, created_at DESC) WHERE authenticated_user IS NOT NULL',
 ]
 
 async function seed(version: number) {
@@ -156,17 +156,17 @@ describe.each([125, 132, supportedSchemaVersions.max])(
     }, 120_000)
 
     it.each([
-      ['a missing name', { name: ['no-such-name'] }, 'dbosui_ws_name_created'],
-      ['a user', { user: ['user-3'] }, 'dbosui_ws_user_created'],
-      ['a missing user', { user: ['nobody'] }, 'dbosui_ws_user_created'],
-      ['a rare name and a missing one', { name: ['rare-7', 'nope'] }, 'dbosui_ws_name_created'],
-      ['an old version', { applicationVersion: ['v-old'] }, 'dbosui_ws_version_created'],
-      ['a retired executor', { executor: ['exec-retired'] }, 'dbosui_ws_executor_created'],
-      ['a name with the unset value', { name: ['rare-3', null] }, 'dbosui_ws_name_created'],
+      ['a missing name', { name: ['no-such-name'] }, 'pharos_ws_name_created'],
+      ['a user', { user: ['user-3'] }, 'pharos_ws_user_created'],
+      ['a missing user', { user: ['nobody'] }, 'pharos_ws_user_created'],
+      ['a rare name and a missing one', { name: ['rare-7', 'nope'] }, 'pharos_ws_name_created'],
+      ['an old version', { applicationVersion: ['v-old'] }, 'pharos_ws_version_created'],
+      ['a retired executor', { executor: ['exec-retired'] }, 'pharos_ws_executor_created'],
+      ['a name with the unset value', { name: ['rare-3', null] }, 'pharos_ws_name_created'],
       [
         'a name with another filter',
         { name: ['rare-5'], status: ['SUCCESS'] },
-        'dbosui_ws_name_created',
+        'pharos_ws_name_created',
       ],
     ])(
       'reads %s through its recipe index, not by walking the created_at index',
@@ -198,7 +198,7 @@ describe.each([125, 132, supportedSchemaVersions.max])(
       ]) {
         expect(query.statement.orderedScan).toBe(true)
         const nodes = await plan(query)
-        expect(usesRecipe(nodes, 'dbosui_ws_name_created')).toBe(true)
+        expect(usesRecipe(nodes, 'pharos_ws_name_created')).toBe(true)
         expect(readsWithBitmapScan(nodes)).toBe(false)
       }
     })
@@ -219,10 +219,10 @@ describe.each([125, 132, supportedSchemaVersions.max])(
         } as const
       )[column as 'name' | 'application_version' | 'executor_id' | 'authenticated_user']
       const recipeIndex = {
-        name: 'dbosui_ws_name_created',
-        application_version: 'dbosui_ws_version_created',
-        executor_id: 'dbosui_ws_executor_created',
-        authenticated_user: 'dbosui_ws_user_created',
+        name: 'pharos_ws_name_created',
+        application_version: 'pharos_ws_version_created',
+        executor_id: 'pharos_ws_executor_created',
+        authenticated_user: 'pharos_ws_user_created',
       }[column as 'name' | 'application_version' | 'executor_id' | 'authenticated_user']
       const query = filterExtentQuery(wholeRange, field, values)
       const nodes = await plan(query)
@@ -282,7 +282,7 @@ describe.each([125, 132, supportedSchemaVersions.max])(
     it('lists an all-time range with an indexed filter', async () => {
       const query = listWorkflowsQuery(allTime, null, 51, { name: ['name-3'] })
       expect(await idsOf(query)).toEqual(await plainIds('name', ['name-3'], false, 51))
-      expect(usesRecipe(await plan(query), 'dbosui_ws_name_created')).toBe(true)
+      expect(usesRecipe(await plan(query), 'pharos_ws_name_created')).toBe(true)
     })
 
     it('pages through rows that share one created_at with no gap and no repeat', async () => {
@@ -307,13 +307,13 @@ describe.each([125, 132, supportedSchemaVersions.max])(
       const paged = await plan(
         listWorkflowsQuery(wholeRange, cursor, 51, { name: ['no-such-name'] }),
       )
-      expect(usesRecipe(paged, 'dbosui_ws_name_created')).toBe(true)
+      expect(usesRecipe(paged, 'pharos_ws_name_created')).toBe(true)
       const sorted = await plan(
         sortedWorkflowsQuery(wholeRange, { field: 'name', direction: 'asc' }, 1_000, 0, 51, {
           name: ['no-such-name'],
         }),
       )
-      expect(usesRecipe(sorted, 'dbosui_ws_name_created')).toBe(true)
+      expect(usesRecipe(sorted, 'pharos_ws_name_created')).toBe(true)
       expect(walksCreatedAtBackward(sorted)).toBe(false)
     })
 

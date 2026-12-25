@@ -75,7 +75,7 @@ export async function ensureFirstAdmin(
   let inserted: number | null
   try {
     await client.query('BEGIN')
-    await client.query("SELECT pg_advisory_xact_lock(hashtext('dbos-ui first admin'))")
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('pharos first admin'))")
     const result = await client.query(
       `INSERT INTO users (username, password_hash, role)
        SELECT $1, $2, 'admin' WHERE NOT EXISTS (SELECT 1 FROM users)`,

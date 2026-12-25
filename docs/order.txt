@@ -4,6 +4,7 @@ releases.md
 reverse-proxy.md
 database-roles.md
 index-recipes.md
+accessibility.md
 security-review.md
 checks.md
 acceptance.md

@@ -1,6 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { signIn } from '../auth/session'
+import { useFocusAfterBusy } from '../components/dialog/focusReturn'
+import { tapLink } from '../components/responsive/touch'
 import { BrandMark } from '../components/shell/BrandMark'
 import { InsecureContextNotice } from '../components/shell/InsecureContextNotice'
 import { safeNext } from '../server/auth/cookies'
@@ -37,7 +39,7 @@ function OidcSignIn({ next, error }: { next: string | undefined; error: string |
       )}
       <a
         href={href}
-        className="rounded-ui bg-accent px-3 py-[6px] text-center font-semibold text-surface"
+        className={`rounded-ui bg-accent px-3 py-[6px] text-center font-semibold text-surface ${tapLink} justify-center`}
       >
         Sign in with your identity provider
       </a>
@@ -60,6 +62,8 @@ function LocalSignIn({ next }: { next: string | undefined }) {
   const [hydrated, setHydrated] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const outcome = useRef<HTMLParagraphElement>(null)
+  useFocusAfterBusy(busy, outcome)
   useEffect(() => setHydrated(true), [])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -101,7 +105,7 @@ function LocalSignIn({ next }: { next: string | undefined }) {
           />
         </label>
         {error !== null && (
-          <p role="alert" className="text-danger">
+          <p ref={outcome} tabIndex={-1} role="alert" className="text-danger">
             {error}
           </p>
         )}

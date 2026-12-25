@@ -32,7 +32,7 @@ describe('the measured configurations', () => {
 
   it('uses exactly the six statements of docs/index-recipes.md', () => {
     const documented = [
-      ...docs.matchAll(/^CREATE INDEX CONCURRENTLY (dbosui_ws_\w+_created) (.*);$/gm),
+      ...docs.matchAll(/^CREATE INDEX CONCURRENTLY (pharos_ws_\w+_created) (.*);$/gm),
     ].map((match) => `${match[1]} ${match[2]}`)
     const measured = Object.values(recipeIndexes).map((statement) =>
       statement.replace(/^CREATE INDEX CONCURRENTLY /, '').replace(/;$/, ''),

@@ -2,9 +2,10 @@ import { Link, useLocation, useRouter } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight, CircleAlert, LoaderCircle } from 'lucide-react'
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { endRelease, hasMountedTables, releaseMountedTables } from '../../workflows/releaseOnLeave'
+import { tapLink } from '../responsive/touch'
 import { type Role, tabsFor } from './tabs'
 
-const base = 'px-3 py-2 whitespace-nowrap'
+const base = `px-3 py-2 whitespace-nowrap ${tapLink}`
 
 type Target = { to: string; label: string; href: string }
 

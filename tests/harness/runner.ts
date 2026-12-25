@@ -59,7 +59,7 @@ export function runBrowserTests(
     '--network',
     stack.network,
     '--label',
-    `dbos-ui-e2e.run=${runId}`,
+    `pharos-e2e.run=${runId}`,
     '--ipc=host',
     '--memory',
     '2g',

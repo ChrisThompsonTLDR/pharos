@@ -28,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -58,11 +59,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          version="${TAG#v}"
+          image_tags="$(node scripts/release-image-tags.ts "$TAG")"
           printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker tag "$IMAGE:$version" "$IMAGE:${version%.*}"
-          docker push "$IMAGE:$version"
-          docker push "$IMAGE:${version%.*}"
+          for image_tag in $image_tags; do
+            docker tag "$IMAGE:${TAG#v}" "$IMAGE:$image_tag"
+            docker push "$IMAGE:$image_tag"
+          done
 
       - name: Remove the registry login
         if: always()

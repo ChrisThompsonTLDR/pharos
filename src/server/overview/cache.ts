@@ -55,7 +55,7 @@ export class OverviewCache {
   }
 }
 
-const sharedKey = Symbol.for('dbos-ui.overview-cache')
+const sharedKey = Symbol.for('pharos.overview-cache')
 const shared = globalThis as typeof globalThis & { [sharedKey]?: OverviewCache }
 
 shared[sharedKey] ??= new OverviewCache()

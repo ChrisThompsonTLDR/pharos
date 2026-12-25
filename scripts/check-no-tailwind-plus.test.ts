@@ -8,7 +8,7 @@ import { findTailwindPlusPackages } from './check-no-tailwind-plus.ts'
 const script = join(import.meta.dirname, 'check-no-tailwind-plus.ts')
 
 function project(manifest: object, lock: object) {
-  const dir = mkdtempSync(join(tmpdir(), 'dbos-ui-twplus-'))
+  const dir = mkdtempSync(join(tmpdir(), 'pharos-twplus-'))
   writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   writeFileSync(join(dir, 'package-lock.json'), JSON.stringify(lock))
   return dir
@@ -68,7 +68,7 @@ describe('check-no-tailwind-plus command', () => {
   })
 
   it('exits non-zero when package-lock.json is missing instead of checking only the manifest', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'dbos-ui-twplus-'))
+    const dir = mkdtempSync(join(tmpdir(), 'pharos-twplus-'))
     writeFileSync(join(dir, 'package.json'), '{}')
     const result = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' })
     expect(result.status).toBe(1)

@@ -184,7 +184,7 @@ The store holds the local users and their password hashes, sessions, the audit l
 - Back up the store database with `pg_dump`. With the compose example:
 
   ```sh
-  docker compose -f compose.example.yaml exec -T db pg_dump -U dbosui -d dbosui --format=custom > dbos-ui-store.dump
+  docker compose -f compose.example.yaml exec -T db pg_dump -U pharos -d pharos --format=custom > pharos-store.dump
   ```
 
 - Keep `PHAROS_ENCRYPTION_KEY` with your other secrets, apart from the dump. A restored store with a different key keeps every connection in the list but cannot use any of them until an admin enters its URLs again.
@@ -210,7 +210,21 @@ The pre-release security review, with its threat model, every finding and its st
 
 ## Upgrading from dbos-ui
 
-The project was renamed Pharos, and every `DBOS_UI_` environment variable now starts with `PHAROS_`. This is a breaking change with no fallback: the server reads only the new names, and if any variable that starts with `DBOS_UI_` is set it stops at start-up with exit code 1 and a message that names that variable (never its value) and the name to use instead. Rename the variables in your compose file, orchestrator or `.env` file before you deploy the new image. Compose secret names (`DBOS_UI_SECRET_*`), the compose variables for the image and published ports, and the variables the test scripts read are renamed the same way. Names, values, defaults and the `_FILE` forms are otherwise unchanged. The Postgres database and role names, the compose service and volume names, the image name, cookies and the stored data keep their old names, so an existing store opens without a migration.
+The project was renamed Pharos, and every `DBOS_UI_` environment variable now starts with `PHAROS_`. This is a breaking change with no fallback: the server reads only the new names, and if any variable that starts with `DBOS_UI_` is set it stops at start-up with exit code 1 and a message that names that variable (never its value) and the name to use instead. Rename the variables in your compose file, orchestrator or `.env` file before you deploy the new image. Compose secret names (`DBOS_UI_SECRET_*`), the compose variables for the image and published ports, and the variables the test scripts read are renamed the same way. Names, values, defaults and the `_FILE` forms are otherwise unchanged.
+
+The session cookie has a new name too, so everyone signs in once more after the upgrade. The app works with whatever database, role and index names you already have: they come from your own URLs, and an index is recognized by its columns. Nothing in a store or a DBOS database has to be renamed.
+
+### Keeping the data of the old compose example
+
+The compose example used the project name `dbos-ui`, so its data is in the volume `dbos-ui_store-data`, with `dbosui` as the database and its user. The example now uses `pharos` for all of them, and without the steps below it starts with a new, empty volume `pharos_store-data`. To keep the data:
+
+1. Back up the store while the old version runs: `docker compose -p dbos-ui -f compose.example.yaml exec -T db pg_dump -U dbosui -d dbosui --format=custom > pharos-store.dump`.
+2. In `.env`, rename the variables as in the table below and add the line `COMPOSE_PROJECT_NAME=dbos-ui`. Leave every value as it is, so `PHAROS_SECRET_STORE_URL` still names `dbosui`.
+3. Fetch the new compose files and run `docker compose -f compose.example.yaml up -d --wait --wait-timeout 300`. Compose takes the project name from `.env`, replaces the old containers and mounts the old volume again. Postgres reads the user and database names of the compose file only when it creates a volume, so the old ones stay.
+
+Keep that line in `.env`, and use `-U dbosui -d dbosui` in the backup command above. The health check of the database asks for the new user name, which this volume does not have; it still passes, and the Postgres log has a line about it at every check. If you already started the new example without the line, your data is still in the old volume: run `docker compose -p pharos -f compose.example.yaml down`, then follow the steps from 2. Do not use `--volumes` on the project `dbos-ui`, which deletes the old volume.
+
+### Renamed environment variables
 
 | Old name | New name |
 | --- | --- |

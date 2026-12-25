@@ -1,5 +1,6 @@
 import { CircleAlert, LoaderCircle, TriangleAlert } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useId, useRef } from 'react'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass } from '../workflows/actionStyles'
 
 type FrameProps = {
@@ -22,9 +23,7 @@ export function ScheduleDialog({
   children,
 }: FrameProps) {
   const panel = useRef<HTMLElement>(null)
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
   return (
     <section
       ref={panel}

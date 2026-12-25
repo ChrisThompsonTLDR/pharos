@@ -3,6 +3,7 @@ import { renderToString as render } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import {
   CommunicationSections,
+  EventItem,
   StreamValuePages,
 } from '../../src/components/workflows/CommunicationPanel'
 import { PayloadSection } from '../../src/components/workflows/PayloadSection'
@@ -339,5 +340,11 @@ describe('a value left out of a page by the size budget', () => {
     expect(text(html)).toContain('This value is 146 KiB')
     expect(text(html)).toContain('the page already holds as much text as it loads at once')
     expect(html).toContain('data-payload-load')
+  })
+})
+
+describe('the event item', () => {
+  it('is memoized, so each release step on leave skips the items whose event did not change', () => {
+    expect((EventItem as unknown as { $$typeof: symbol }).$$typeof).toBe(Symbol.for('react.memo'))
   })
 })

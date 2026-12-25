@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useExecutors } from '../../executors/useExecutors'
 import { escapeInvisible } from '../../untrusted/escapeInvisible'
 import { ActionError, type ForkScopeView, fetchForkScope, postFork } from '../../workflows/actions'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass } from './actionStyles'
 import { EnqueuedHint } from './EnqueuedHint'
 import { numbering } from './RestartConfirm'
@@ -58,9 +59,7 @@ export function ForkConfirm({
   const version = versionText.trim()
   const queue = queueText.trim()
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload re-reads the workflow on purpose
   useEffect(() => {

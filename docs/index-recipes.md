@@ -11,12 +11,12 @@ Filtering `dbos.workflow_status` by workflow name, executor, application version
 Plain btree indexes, built with `CREATE INDEX CONCURRENTLY` so the application is not blocked. Run them as the owner of the DBOS tables (the role that runs the DBOS migrations), not as the app's roles. The names are only labels: the app recognizes an index by its columns, never by its name.
 
 ```sql
-CREATE INDEX CONCURRENTLY dbosui_ws_name_created ON dbos.workflow_status (name, created_at DESC);
-CREATE INDEX CONCURRENTLY dbosui_ws_executor_created ON dbos.workflow_status (executor_id, created_at DESC);
-CREATE INDEX CONCURRENTLY dbosui_ws_version_created ON dbos.workflow_status (application_version, created_at DESC);
-CREATE INDEX CONCURRENTLY dbosui_ws_status_created ON dbos.workflow_status (status, created_at DESC);
-CREATE INDEX CONCURRENTLY dbosui_ws_queue_created ON dbos.workflow_status (queue_name, created_at DESC) WHERE queue_name IS NOT NULL;
-CREATE INDEX CONCURRENTLY dbosui_ws_user_created ON dbos.workflow_status (authenticated_user, created_at DESC) WHERE authenticated_user IS NOT NULL;
+CREATE INDEX CONCURRENTLY pharos_ws_name_created ON dbos.workflow_status (name, created_at DESC);
+CREATE INDEX CONCURRENTLY pharos_ws_executor_created ON dbos.workflow_status (executor_id, created_at DESC);
+CREATE INDEX CONCURRENTLY pharos_ws_version_created ON dbos.workflow_status (application_version, created_at DESC);
+CREATE INDEX CONCURRENTLY pharos_ws_status_created ON dbos.workflow_status (status, created_at DESC);
+CREATE INDEX CONCURRENTLY pharos_ws_queue_created ON dbos.workflow_status (queue_name, created_at DESC) WHERE queue_name IS NOT NULL;
+CREATE INDEX CONCURRENTLY pharos_ws_user_created ON dbos.workflow_status (authenticated_user, created_at DESC) WHERE authenticated_user IS NOT NULL;
 ```
 
 | Recipe | Filter column | Creation-time column | Build time | Size | What the app does with it |
@@ -46,8 +46,8 @@ The recognized definitions are one list in `src/server/dbos/indexRecipes.ts` (`i
 A prefix search (`LIKE 'text%'`) can use a btree only with the `text_pattern_ops` class (or the C collation). Without both of these indexes the app reads only the newest 50,000 workflows of the range for a prefix search (the two scans of a 24 hour window took more than 1 second in the 10 million row run, and an hour window still held 800,000 rows); a complete workflow id is looked up by its primary key first and found at any range either way, and when it hits, the prefix scan is skipped. These two are not part of the measured recipes, and their size, write cost and the speed of a prefix search with them were not measured (the whole range is searched with both on the reasoning that a btree serves `LIKE 'text%'`, not on a load test):
 
 ```sql
-CREATE INDEX CONCURRENTLY dbosui_ws_name_prefix ON dbos.workflow_status (name text_pattern_ops, created_at);
-CREATE INDEX CONCURRENTLY dbosui_ws_id_prefix ON dbos.workflow_status (workflow_uuid text_pattern_ops);
+CREATE INDEX CONCURRENTLY pharos_ws_name_prefix ON dbos.workflow_status (name text_pattern_ops, created_at);
+CREATE INDEX CONCURRENTLY pharos_ws_id_prefix ON dbos.workflow_status (workflow_uuid text_pattern_ops);
 ```
 
 Contains-search inside a name (`match=contains`) is always limited to the last hour; no index helps it.

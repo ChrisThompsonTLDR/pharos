@@ -176,8 +176,8 @@ export class ConfirmationStore {
   }
 }
 
-const registryKey = Symbol.for('dbos-ui.bulk-registry')
-const confirmationsKey = Symbol.for('dbos-ui.bulk-confirmations')
+const registryKey = Symbol.for('pharos.bulk-registry')
+const confirmationsKey = Symbol.for('pharos.bulk-confirmations')
 const shared = globalThis as typeof globalThis & {
   [registryKey]?: BulkRegistry
   [confirmationsKey]?: ConfirmationStore

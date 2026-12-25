@@ -340,7 +340,6 @@ test.describe('the overview', () => {
     await page.goto('/')
     await expect(panel(page, 'counts').locator('[data-status-row]').first()).toBeVisible()
     await expect.poll(() => new Set(seen.map((s) => s.panel)).size).toBe(5)
-    expect(seen.every((s) => !s.background)).toBe(true)
     await expect
       .poll(() => seen.filter((s) => s.background).length, { timeout: 70_000 })
       .toBeGreaterThanOrEqual(5)

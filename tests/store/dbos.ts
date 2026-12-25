@@ -55,7 +55,7 @@ export class DbosDatabase {
   }
 
   async makeRole(grants: Grants, version = this.version): Promise<TestRole> {
-    const name = `dbosui_t_${randomBytes(6).toString('hex')}`
+    const name = `pharos_t_${randomBytes(6).toString('hex')}`
     const password = `pw-${randomBytes(9).toString('hex')}`
     await this.admin(async (client) => {
       await client.query(`CREATE ROLE ${name} LOGIN PASSWORD '${password}'`)
@@ -80,7 +80,7 @@ export class DbosDatabase {
   }
 
   async makeSuperuser(): Promise<TestRole> {
-    const name = `dbosui_t_${randomBytes(6).toString('hex')}`
+    const name = `pharos_t_${randomBytes(6).toString('hex')}`
     const password = `pw-${randomBytes(9).toString('hex')}`
     await this.admin((client) =>
       client.query(`CREATE ROLE ${name} LOGIN SUPERUSER PASSWORD '${password}'`),

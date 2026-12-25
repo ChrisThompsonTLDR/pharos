@@ -1,4 +1,4 @@
-import type { Principal } from '../auth/gate'
+import { type Principal, principalFor } from '../auth/gate'
 import type { ActiveWriteTarget, ConnectionDeps } from '../connections/endpoints'
 import { hasControlCharacter } from '../controlCharacters'
 import type { EnqueueContext, ReadSettings } from '../dbos/read'
@@ -10,7 +10,7 @@ import {
   recordOutcome,
 } from './audit'
 import { actionsSupported, actionsUnsupportedMessage } from './availability'
-import { BadRequest, failureResponse, json, requestBody, signedIn, validWorkflowId } from './cancel'
+import { BadRequest, failureResponse, json, requestBody, validWorkflowId } from './cancel'
 import type { ClientSettings } from './client'
 import { type ActiveConnection, claimedConnection, connectionChanged } from './connectionCheck'
 import {
@@ -223,7 +223,7 @@ export async function runStandalone<
   seams: StandaloneSeams<Call, Result, Ctx, Command>,
   spec: StandaloneSpec<Command, Call, Result, Outcome, Ctx>,
 ): Promise<Response> {
-  const principal: Principal = await signedIn(deps, request)
+  const principal: Principal = await principalFor(deps, request)
   const entry: AuditEntry = {
     actor: principal.username,
     actorId: principal.userId,

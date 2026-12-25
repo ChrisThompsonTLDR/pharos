@@ -1,5 +1,6 @@
 import { Database, Hourglass, Layers, RefreshCw, ServerCrash, TriangleAlert } from 'lucide-react'
 import type { QueueListError } from '../../queues/client'
+import { tapLink } from '../responsive/touch'
 
 const action =
   'inline-flex items-center gap-[6px] rounded-ui border border-line bg-surface px-[10px] py-[4px] text-ink hover:bg-surface-2'
@@ -101,7 +102,7 @@ export function QueuesNoConnection({ canManage }: { canManage: boolean }) {
         {canManage ? (
           <>
             Add a connection, or choose one in the header, to see its queues.{' '}
-            <a href="/connections" className="text-accent underline">
+            <a href="/connections" className={`text-accent underline ${tapLink}`}>
               Manage connections
             </a>
           </>

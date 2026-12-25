@@ -37,14 +37,14 @@ function refusal(run: () => unknown): string {
 
 const offlineConfiguration = new client.Configuration(
   { issuer: 'https://idp.example', authorization_endpoint: 'https://idp.example/auth' },
-  'dbos-ui',
+  'pharos',
   'client-secret',
 )
 
 const offlineClient: OidcClient = {
   settings: {
     issuer: 'https://idp.example',
-    clientId: 'dbos-ui',
+    clientId: 'pharos',
     clientSecret: 'client-secret',
     redirectUrl: 'https://ui.example/api/auth/oidc/callback',
     allowInsecureHttp: false,

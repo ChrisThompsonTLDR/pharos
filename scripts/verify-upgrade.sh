@@ -12,8 +12,8 @@ if [ -z "$previous" ]; then
   exit 1
 fi
 
-project="dbos-ui-up-${suffix}"
-old_image="dbos-ui:upgrade-from-${suffix}"
+project="pharos-up-${suffix}"
+old_image="pharos:upgrade-from-${suffix}"
 export COMPOSE_PROJECT_NAME="$project"
 export PHAROS_PUBLISH="127.0.0.1:"
 file=(-f compose.example.yaml)
@@ -24,6 +24,10 @@ leftovers() {
   docker network ls --filter "label=com.docker.compose.project=${project}" -q
 }
 
+# A rerun has the project name of the attempt before it, whose containers are left when its machine stopped.
+if [ -n "$(leftovers)" ]; then
+  docker compose -p "$project" down --volumes --remove-orphans
+fi
 if [ -n "$(leftovers)" ]; then
   echo "the compose project ${project} already has containers, volumes or networks; remove it first" >&2
   exit 1
@@ -43,7 +47,6 @@ trap cleanup EXIT
 
 db_password="$(openssl rand -hex 24)"
 export PHAROS_SECRET_DB_PASSWORD="$db_password"
-export PHAROS_SECRET_STORE_URL="postgres://dbosui:$db_password@db:5432/dbosui"
 export PHAROS_SECRET_ENCRYPTION_KEY="$(openssl rand -base64 32)"
 export PHAROS_SECRET_ADMIN_PASSWORD="$(openssl rand -base64 18)"
 
@@ -60,6 +63,13 @@ health() {
 
 echo "the previous release is ${previous}; building its image from its own files"
 git archive "$previous" | tar -x -C "$old"
+old_user="$(sed -n 's/^ *POSTGRES_USER: //p' "$old/compose.example.yaml")"
+old_database="$(sed -n 's/^ *POSTGRES_DB: //p' "$old/compose.example.yaml")"
+if [ -z "$old_user" ] || [ -z "$old_database" ]; then
+  echo "the compose example of ${previous} names no Postgres user or database" >&2
+  exit 1
+fi
+export PHAROS_SECRET_STORE_URL="postgres://${old_user}:$db_password@db:5432/${old_database}"
 docker build -t "$old_image" "$old"
 
 echo "starting ${previous} with its own compose example"

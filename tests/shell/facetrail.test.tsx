@@ -327,7 +327,7 @@ describe('the limit for columns without an index', () => {
     expect(html).toContain('workflow name')
     expect(html).toContain(scanBoundWords(bound))
     expect(html).toContain('index')
-    expect(html).toContain('dbosui_ws_name_created')
+    expect(html).toContain('pharos_ws_name_created')
     expect(html).toContain('lifts the bound')
     expect(html).toContain('<svg')
   })

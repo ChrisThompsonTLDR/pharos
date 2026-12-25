@@ -69,7 +69,7 @@ for (const [themeName, theme] of Object.entries(themes)) {
         if (size.width < 640) {
           const box = await header.boundingBox()
           expect(box?.height).toBeLessThanOrEqual(56)
-          for (const chip of await header.locator('.rounded-full').all()) {
+          for (const chip of await header.locator('.rounded-full:not(:has(select))').all()) {
             const lines = await chip.evaluate((node) => {
               const content = document.createRange()
               content.selectNodeContents(node)

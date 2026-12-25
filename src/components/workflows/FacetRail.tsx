@@ -72,7 +72,7 @@ function Value({
         data-facet-value={entry.value ?? undefined}
         data-facet-null={entry.value === null ? 'true' : undefined}
         data-count={count ?? undefined}
-        className="flex min-h-[24px] cursor-pointer items-center gap-2 rounded-ui px-[6px] py-[3px] hover:bg-surface-2 max-lg:min-h-[32px]"
+        className="flex cursor-pointer items-center gap-2 rounded-ui px-[6px] py-[3px] hover:bg-surface-2 lg:min-h-[24px]"
       >
         <input
           type="checkbox"

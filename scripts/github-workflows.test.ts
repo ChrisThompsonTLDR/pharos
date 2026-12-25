@@ -1,6 +1,9 @@
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { runPushStep, stepScript } from './fixtures/push-step'
+
+vi.setConfig({ testTimeout: 30_000 })
 
 const root = join(import.meta.dirname, '..')
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
@@ -36,6 +39,25 @@ describe('the GitHub release', () => {
     return image.indexOf(text)
   }
 
+  const push = (releases: string[], tag: string) =>
+    runPushStep(stepScript(image, 'Push the image as its version and its minor version'), {
+      releases,
+      env: {
+        TAG: tag,
+        IMAGE: 'ghcr.test/pharos',
+        GITHUB_ACTOR: 'someone',
+        GITHUB_TOKEN: 'secret',
+      },
+    })
+
+  it('leaves the minor version alone when it runs again for an older patch, and says why', () => {
+    const { status, output, pushed } = push(['v1.2.2', 'v1.2.3'], 'v1.2.2')
+    expect(status).toBe(0)
+    expect(pushed).toEqual(['ghcr.test/pharos:1.2.2'])
+    expect(output).toContain('1.2 stays where it is: v1.2.3 is newer than v1.2.2')
+    expect(image).toContain('fetch-depth: 0')
+  })
+
   it('starts on a version tag only, after the checks of that commit', () => {
     expect(release).toMatch(
       /^on:\n {2}push:\n {4}tags: \["v\[0-9\]\+\.\[0-9\]\+\.\[0-9\]\+"\]\n\n/m,
@@ -61,10 +83,11 @@ describe('the GitHub release', () => {
     expect(at('node scripts/set-release-version.ts set "$TAG"')).toBeLessThan(at('docker build'))
     expect(at('docker build')).toBeLessThan(verified)
     expect(verified).toBeLessThan(at('docker login'))
-    expect(image.match(/docker push .+/g)).toEqual([
-      'docker push "$IMAGE:$version"',
-      'docker push "$IMAGE:${version%.*}"',
-    ])
+    expect(verified).toBeLessThan(at('docker push'))
+    expect(push(['v1.2.2', 'v1.2.3', 'v1.3.0'], 'v1.2.3')).toMatchObject({
+      status: 0,
+      pushed: ['ghcr.test/pharos:1.2.3', 'ghcr.test/pharos:1.2'],
+    })
     expect(image).toContain('IMAGE: ghcr.io/christhompsontldr/pharos\n')
     expect(image).not.toContain('latest"')
     expect(read('docs/operations.md')).toContain(

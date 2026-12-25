@@ -26,6 +26,7 @@ import {
   postCancel,
   type RestartAction,
 } from '../../workflows/actions'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass, plural } from './actionStyles'
 import { DeleteConfirm } from './DeleteConfirm'
 import { ForkConfirm, type Forked } from './ForkConfirm'
@@ -55,6 +56,12 @@ export function ActionBar({ connectionId, workflow, role, schemaVersion, csrfTok
   const [deleting, setDeleting] = useState(false)
   const [forked, setForked] = useState<Forked | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  const outcome = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (done !== null || forked !== null) {
+      outcome.current?.focus()
+    }
+  }, [done, forked])
   const reasonId = useId()
   const buttons = useRef<Partial<Record<string, HTMLButtonElement | null>>>({})
   const focusAction = (action: string) => buttons.current[action]?.focus()
@@ -112,16 +119,18 @@ export function ActionBar({ connectionId, workflow, role, schemaVersion, csrfTok
           </ul>
         </details>
       )}
-      {done !== null && (
-        <p
-          role="status"
-          data-action-done
-          className="mt-2 flex items-center gap-[6px] font-semibold text-ok"
-        >
-          <CircleCheck aria-hidden="true" size={14} /> {done}
-        </p>
-      )}
-      {forked !== null && <ForkedNotice forked={forked} connectionId={connectionId} />}
+      <div ref={outcome} tabIndex={-1} className="outline-none">
+        {done !== null && (
+          <p
+            role="status"
+            data-action-done
+            className="mt-2 flex items-center gap-[6px] font-semibold text-ok"
+          >
+            <CircleCheck aria-hidden="true" size={14} /> {done}
+          </p>
+        )}
+        {forked !== null && <ForkedNotice forked={forked} connectionId={connectionId} />}
+      </div>
       {canceling && (
         <CancelConfirm
           workflowId={workflow.id}
@@ -213,9 +222,7 @@ function CancelConfirm({
   const panel = useRef<HTMLElement>(null)
   const titleId = useId()
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload re-reads the count on purpose
   useEffect(() => {

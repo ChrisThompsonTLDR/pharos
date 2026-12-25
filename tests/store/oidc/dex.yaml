@@ -10,11 +10,11 @@ expiry:
   idTokens: 2s
 enablePasswordDB: true
 staticClients:
-  - id: dbos-ui-test
+  - id: pharos-test
     name: Pharos store tests
     secret: dex-test-client-secret
     redirectURIs:
-      - http://dbos-ui.test/api/auth/oidc/callback
+      - http://pharos.test/api/auth/oidc/callback
 staticPasswords:
   - email: alice@example.test
     hash: "$2a$10$DxSld0zgfLSJPjXQbLjA6ekgIs6XBioRuk2OQ3/Ae/ciBga.kRIUi"

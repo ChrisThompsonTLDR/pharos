@@ -15,14 +15,14 @@ fi
 suffix="${1:-$$}"
 [ "$#" -eq 0 ] || shift
 suite="${STORE_SUITE:-store}"
-network="dbos-ui-store-net-${suffix}"
-store="dbos-ui-store-pg-${suffix}"
-dbos_store="dbos-ui-store-pg-dbos-${suffix}"
-old_store="dbos-ui-store-pg14-${suffix}"
-other_store="dbos-ui-store-pg-other-${suffix}"
-runner="dbos-ui-store-node-${suffix}"
-pickle_check="dbos-ui-store-pickle-${suffix}"
-provider="dbos-ui-store-dex-${suffix}"
+network="pharos-store-net-${suffix}"
+store="pharos-store-pg-${suffix}"
+dbos_store="pharos-store-pg-dbos-${suffix}"
+old_store="pharos-store-pg14-${suffix}"
+other_store="pharos-store-pg-other-${suffix}"
+runner="pharos-store-node-${suffix}"
+pickle_check="pharos-store-pickle-${suffix}"
+provider="pharos-store-dex-${suffix}"
 node_image="node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc"
 dex_image="ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab"
 password="store-test-${suffix}"
@@ -49,13 +49,17 @@ report_postgres() {
   done
 }
 
+remove() {
+  docker rm -f -v "$runner" "$pickle_check" "$provider" "$store" "$dbos_store" "$old_store" "$other_store" >/dev/null 2>&1 || true
+  docker network rm "$network" >/dev/null 2>&1 || true
+}
+
 cleanup() {
   local status=$?
   if [ "$remove_only" != 1 ]; then
     report_postgres "$status"
   fi
-  docker rm -f -v "$runner" "$pickle_check" "$provider" "$store" "$dbos_store" "$old_store" "$other_store" >/dev/null 2>&1 || true
-  docker network rm "$network" >/dev/null 2>&1 || true
+  remove
 }
 
 if [ "$remove_only" = 1 ]; then
@@ -79,6 +83,8 @@ store_major="$STORE_PG_MAJOR"
 dbos_major="$DBOS_PG_MAJOR"
 
 trap cleanup EXIT
+# A rerun has the names of the attempt before it, whose containers are left when its machine stopped.
+remove
 
 # A Docker call that does not answer must fail the job by name; no retry.
 bounded() {

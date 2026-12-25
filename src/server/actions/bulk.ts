@@ -1,4 +1,4 @@
-import type { Principal } from '../auth/gate'
+import { type Principal, principalFor } from '../auth/gate'
 import { hasRole } from '../auth/policy'
 import { activeWriteTarget, type ConnectionDeps } from '../connections/endpoints'
 import { type BulkTarget, readBulkTargets } from '../dbos/read'
@@ -41,7 +41,7 @@ import {
   SelectionTooLarge,
   scopeOfPlan,
 } from './bulkSelection'
-import { BadRequest, failureResponse, json, requestBody, signedIn } from './cancel'
+import { BadRequest, failureResponse, json, requestBody } from './cancel'
 import {
   type BulkBatchRequest,
   type BulkItemResult,
@@ -300,7 +300,7 @@ export async function bulkScopeEndpoint(
   if (action instanceof Response) {
     return action
   }
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   const refuse = refuser(deps, baseEntry(principal, action))
   const forbidden = roleFailure(principal, action)
   if (forbidden !== null) {
@@ -661,7 +661,7 @@ export async function bulkStartEndpoint(
   if (action instanceof Response) {
     return action
   }
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   const entry = baseEntry(principal, action)
   const refuse = refuser(deps, entry)
   const forbidden = roleFailure(principal, action)
@@ -877,7 +877,7 @@ export async function bulkRunEndpoint(
   request: Request,
   seams: BulkSeams = realBulkSeams,
 ): Promise<Response> {
-  await signedIn(deps, request)
+  await principalFor(deps, request)
   const id = new URL(request.url).searchParams.get('id')
   const run = id === null ? undefined : seams.registry.get(id)
   if (run === undefined) {
@@ -903,7 +903,7 @@ export async function bulkStopEndpoint(
   request: Request,
   seams: BulkSeams = realBulkSeams,
 ): Promise<Response> {
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   let id: string
   try {
     const body = await requestBody(request)

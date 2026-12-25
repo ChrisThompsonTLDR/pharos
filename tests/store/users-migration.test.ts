@@ -23,7 +23,7 @@ function userManagementFile(): string {
 }
 
 function migrationsDir(include: (name: string) => boolean) {
-  const dir = mkdtempSync(join(tmpdir(), 'dbos-ui-migrations-'))
+  const dir = mkdtempSync(join(tmpdir(), 'pharos-migrations-'))
   for (const name of readdirSync(defaultMigrationsDir).filter(include)) {
     cpSync(join(defaultMigrationsDir, name), join(dir, name))
   }

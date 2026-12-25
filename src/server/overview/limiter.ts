@@ -58,7 +58,7 @@ export function overviewConcurrency(poolSize: number): number {
   return Math.max(1, poolSize - 1)
 }
 
-const sharedKey = Symbol.for('dbos-ui.overview-limiter')
+const sharedKey = Symbol.for('pharos.overview-limiter')
 const shared = globalThis as typeof globalThis & { [sharedKey]?: ConcurrencyLimiter }
 
 shared[sharedKey] ??= new ConcurrencyLimiter()

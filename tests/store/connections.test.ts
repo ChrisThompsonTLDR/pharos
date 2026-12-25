@@ -227,7 +227,7 @@ describe('protecting the connection strings', () => {
     expect(row?.read_url_encrypted).toMatch(/^v1\./)
     for (const secret of secrets) {
       expect(`${row?.write_url_encrypted}${row?.read_url_encrypted}`).not.toContain(secret)
-      expect(`${row?.write_url_encrypted}${row?.read_url_encrypted}`).not.toContain('dbosui_t_')
+      expect(`${row?.write_url_encrypted}${row?.read_url_encrypted}`).not.toContain('pharos_t_')
     }
   })
 
@@ -478,7 +478,7 @@ describe('paths that differ only by case or encoding', () => {
       const headers = { cookie: viewer.cookie, accept }
       let response = await fetch(`${server.baseUrl}${path}`, { headers, redirect: 'manual' })
       let text = await response.text()
-      expect(text).not.toContain('dbosui_t_')
+      expect(text).not.toContain('pharos_t_')
       expect(text).not.toContain('Add connection')
       if (response.status >= 300 && response.status < 400) {
         const target = response.headers.get('location')
@@ -488,7 +488,7 @@ describe('paths that differ only by case or encoding', () => {
           redirect: 'manual',
         })
         text = await response.text()
-        expect(text).not.toContain('dbosui_t_')
+        expect(text).not.toContain('pharos_t_')
         expect(text).not.toContain('Add connection')
       }
       expect(response.status, `${path} as ${accept}`).toBeGreaterThanOrEqual(400)

@@ -1,5 +1,11 @@
 import { randomBytes } from 'node:crypto'
 import { expect, type Page, test } from '@playwright/test'
+import {
+  enterPhase,
+  expectPhasesWithinBudget,
+  installProbeOnLoad,
+  loadedRunnerRetries,
+} from './frame-probe.ts'
 import { loadStack, query, withClient } from './support.ts'
 
 const stack = loadStack()
@@ -141,6 +147,60 @@ test.describe('the audit log screen', () => {
     await expect(page.getByLabel('Actor', { exact: true })).toHaveValue('')
     await expect(page.locator('[data-parent-filter]')).toContainText(`summary #${summary}`)
     await expect(page.getByRole('button', { name: `Part of summary #${summary}` })).toHaveCount(2)
+  })
+})
+
+test.describe('1,000 loaded audit entries', () => {
+  test.describe.configure({ retries: loadedRunnerRetries })
+  const total = 1000
+  const budgetMs = 250
+
+  test('mounting, loading, leaving and filtering them never blocks the page for 250 ms', async ({
+    page,
+  }) => {
+    const actor = `au-load-${tag}-${test.info().retry}`
+    await withClient(storeUrl, (c) =>
+      c.query(
+        `INSERT INTO audit_log (occurred_at, actor, actor_role, action, outcome)
+         SELECT '2039-01-01T00:00:00Z'::timestamptz + make_interval(secs => g),
+                $1, 'operator', 'load', 'succeeded'
+           FROM generate_series(1, ${total}) AS g`,
+        [actor],
+      ),
+    )
+    const rows = page.locator('tbody tr')
+    const sections = page.getByRole('navigation', { name: 'Sections' })
+    await installProbeOnLoad(page, { phase: 'sign-in', rowSelector: 'tbody tr' })
+    await signIn(page, admin, '/audit-log')
+    await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible()
+    const load = async () => {
+      await page.getByLabel('Actor', { exact: true }).fill(actor)
+      await page.getByRole('button', { name: 'Apply filters' }).click()
+      for (let mounted = 100; mounted < total; mounted += 100) {
+        await expect(rows).toHaveCount(mounted, { timeout: 60_000 })
+        await page.getByRole('button', { name: 'Load the next 100 entries' }).click()
+      }
+      await expect(rows).toHaveCount(total, { timeout: 60_000 })
+    }
+    await enterPhase(page, 'loading 1,000 entries')
+    await load()
+    await enterPhase(page, 'leaving the screen')
+    await sections.getByRole('link', { name: 'Queues' }).click()
+    await expect(rows).toHaveCount(0)
+    await expect(page).toHaveURL(/\/queues/)
+    await page.waitForTimeout(1_000)
+    await enterPhase(page, 'mounting the loaded entries again')
+    await sections.getByRole('link', { name: 'Audit log' }).click()
+    await page.getByLabel('Actor', { exact: true }).fill(actor)
+    await page.getByRole('button', { name: 'Apply filters' }).click()
+    await expect(rows).toHaveCount(total, { timeout: 60_000 })
+    await enterPhase(page, 'changing the filter')
+    await page.getByLabel('Action').fill('matches-nothing')
+    await page.getByRole('button', { name: 'Apply filters' }).click()
+    await expect(page.locator('[data-state="empty"]')).toBeVisible()
+    await page.waitForTimeout(1_000)
+    await enterPhase(page, 'idle')
+    await expectPhasesWithinBudget(page, budgetMs)
   })
 })
 

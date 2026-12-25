@@ -348,7 +348,7 @@ describe('both urls must reach the same database', () => {
     const write = await db.makeRole('write')
     expect((await checkConnection({ readUrl: read.url, writeUrl: write.url })).ok).toBe(true)
     const viaOtherName = new URL(write.url)
-    viaOtherName.searchParams.set('application_name', 'dbos-ui-test')
+    viaOtherName.searchParams.set('application_name', 'pharos-test')
     expect(
       (await checkConnection({ readUrl: read.url, writeUrl: viaOtherName.toString() })).ok,
     ).toBe(true)

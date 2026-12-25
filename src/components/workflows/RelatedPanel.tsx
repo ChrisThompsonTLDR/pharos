@@ -5,6 +5,7 @@ import type { FoundWorkflow, RelatedWorkflow, WorkflowDetail } from '../../serve
 import { WorkflowListError } from '../../workflows/client'
 import { useReleaseOnLeave } from '../../workflows/releaseOnLeave'
 import { useRelatedWorkflows, useWorkflowLineage } from '../../workflows/useRelatedWorkflows'
+import { tapLink } from '../responsive/touch'
 import { Untrusted } from '../Untrusted'
 import { ListError, StaleBanner } from './ListStates'
 import { StatusLabel } from './WorkflowCard'
@@ -55,7 +56,7 @@ const RelatedRow = memo(function RelatedRow({
         to="/workflows"
         search={(previous) => ({ ...previous, workflow: workflow.id })}
         aria-label={`${workflow.name}, ${workflow.id}`}
-        className="break-all font-mono text-accent underline"
+        className={`break-all font-mono text-accent underline ${tapLink}`}
       >
         <Untrusted text={workflow.id} />
       </Link>

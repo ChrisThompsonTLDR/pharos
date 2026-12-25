@@ -13,9 +13,9 @@ fi
 
 suffix="${1:-$$}"
 [ "$#" -eq 0 ] || shift
-network="dbos-ui-shell-net-${suffix}"
-store="dbos-ui-shell-pg-${suffix}"
-runner="dbos-ui-shell-run-${suffix}"
+network="pharos-shell-net-${suffix}"
+store="pharos-shell-pg-${suffix}"
+runner="pharos-shell-run-${suffix}"
 postgres_image="postgres:19.0-alpine@sha256:8b0ff4cdf221f0c53d7fcda681d3b461be725c492cd881c5ec9c0ad25023f188"
 playwright_image="mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579"
 password="shell-test-${suffix}"
@@ -29,6 +29,8 @@ if [ "$remove_only" = 1 ]; then
   exit 0
 fi
 trap cleanup EXIT
+# A rerun has the names of the attempt before it, whose containers are left when its machine stopped.
+cleanup
 
 docker network create "$network" >/dev/null
 docker run -d --name "$store" --network "$network" --memory 768m --memory-swap 768m \

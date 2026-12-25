@@ -50,7 +50,7 @@ export class ReadOnlySession {
 }
 
 // Nitro bundles the startup plugin and the routes as separate chunks, each with its own copy of this module, so the registry is shared through globalThis for the shutdown hook to reach the pools the routes opened.
-const poolsKey = Symbol.for('dbos-ui.read-pools')
+const poolsKey = Symbol.for('pharos.read-pools')
 const shared = globalThis as typeof globalThis & { [poolsKey]?: Map<string, pg.Pool> }
 shared[poolsKey] ??= new Map<string, pg.Pool>()
 const pools: Map<string, pg.Pool> = shared[poolsKey]

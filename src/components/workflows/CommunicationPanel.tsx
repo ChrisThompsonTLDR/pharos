@@ -1,5 +1,5 @@
 import { CircleCheck, CircleDashed, LoaderCircle, Lock } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { memo, type ReactNode, useState } from 'react'
 import type { PayloadPart } from '../../server/dbos/payload'
 import type {
   CommunicationPage,
@@ -156,6 +156,26 @@ function Items({ children }: { children: ReactNode }) {
   return <ul className="mt-2 grid gap-3">{children}</ul>
 }
 
+// Releasing the list on leave re-renders it once per frame, so an item whose event did not change must be skipped.
+export const EventItem = memo(function EventItem({
+  scope,
+  event,
+}: {
+  scope: Scope
+  event: EventEntry
+}) {
+  return (
+    <li data-communication-item="event" data-key={event.key}>
+      <ValueBlock
+        scope={scope}
+        target={{ kind: 'event', key: event.key }}
+        title={escapeInvisible(event.key)}
+        part={event.value}
+      />
+    </li>
+  )
+})
+
 function EventsSection({
   scope,
   base,
@@ -182,14 +202,7 @@ function EventsSection({
     >
       <Items>
         {paging.items.slice(0, mounted).map((event) => (
-          <li key={event.key} data-communication-item="event" data-key={event.key}>
-            <ValueBlock
-              scope={scope}
-              target={{ kind: 'event', key: event.key }}
-              title={escapeInvisible(event.key)}
-              part={event.value}
-            />
-          </li>
+          <EventItem key={event.key} scope={scope} event={event} />
         ))}
       </Items>
     </Section>

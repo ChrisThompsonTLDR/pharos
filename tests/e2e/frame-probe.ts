@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { cpuMsOfLongTasks, type LongTask, type TraceEvent, traceCategories } from './frame-cpu.ts'
 
 // The runner is shared with other jobs and a stall in style and layout can reach 2 s with no script
 // running. A test that holds the budget gets three attempts and passes when one of them
@@ -11,7 +12,8 @@ type Probe = {
   phase: string
   unsupported: boolean
   rowSelector: string | null
-  worst: Record<string, number>
+  mark: string
+  tasks: LongTask[]
   frames: Record<string, { duration: number; detail: string }>
   ends: Record<string, PhaseEnd>
   enter: (next: string) => void
@@ -26,7 +28,8 @@ export function probeInPage(options: ProbeOptions) {
     phase: options.phase,
     unsupported: !PerformanceObserver.supportedEntryTypes.includes('long-animation-frame'),
     rowSelector: options.rowSelector,
-    worst: {},
+    mark: `frame-probe-${performance.timeOrigin}-${Math.random()}`,
+    tasks: [],
     frames: {},
     ends: {},
     enter(next) {
@@ -39,9 +42,14 @@ export function probeInPage(options: ProbeOptions) {
     },
   }
   ;(window as unknown as ProbeWindow).__probe = probe
+  performance.mark(probe.mark)
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) {
-      probe.worst[probe.phase] = Math.max(probe.worst[probe.phase] ?? 0, entry.duration)
+      probe.tasks.push({
+        phase: probe.phase,
+        startTime: entry.startTime,
+        duration: entry.duration,
+      })
     }
   }).observe({ type: 'longtask', buffered: false })
   if (probe.unsupported) return
@@ -82,26 +90,44 @@ export function probeInPage(options: ProbeOptions) {
   }).observe({ type: 'long-animation-frame', buffered: false })
 }
 
-export const installProbeNow = (page: Page, options: ProbeOptions) =>
-  page.evaluate(probeInPage, options)
+function browserOf(page: Page) {
+  const browser = page.context().browser()
+  if (browser === null) throw new Error('the page has no browser to trace')
+  return browser
+}
 
-export const installProbeOnLoad = (page: Page, options: ProbeOptions) =>
-  page.addInitScript(probeInPage, options)
+const startTrace = (page: Page) =>
+  browserOf(page).startTracing(page, { categories: traceCategories })
+
+export async function installProbeNow(page: Page, options: ProbeOptions) {
+  await startTrace(page)
+  await page.evaluate(probeInPage, options)
+}
+
+export async function installProbeOnLoad(page: Page, options: ProbeOptions) {
+  await startTrace(page)
+  await page.addInitScript(probeInPage, options)
+}
 
 export const enterPhase = (page: Page, name: string) =>
   page.evaluate((next) => (window as unknown as ProbeWindow).__probe.enter(next), name)
 
+// Fails when one task of the page's main thread used more processor time than the budget.
 export async function expectPhasesWithinBudget(page: Page, budgetMs: number) {
   const probe = await page.evaluate(() => {
     const live = (window as unknown as ProbeWindow).__probe
     live.enter(live.phase)
     return {
       unsupported: live.unsupported,
-      worst: live.worst,
+      mark: live.mark,
+      tasks: live.tasks,
       frames: live.frames,
       ends: live.ends,
     }
   })
+  const trace = JSON.parse((await browserOf(page).stopTracing()).toString()) as {
+    traceEvents: TraceEvent[]
+  }
   if (probe.unsupported) {
     throw new Error('this browser does not support long-animation-frame entries')
   }
@@ -113,13 +139,20 @@ export async function expectPhasesWithinBudget(page: Page, budgetMs: number) {
         : `; at its end: ${end.url}${end.rows === null ? '' : `, ${end.rows} rows mounted`}`
     return `its worst animation frame: ${probe.frames[name]?.detail ?? 'none recorded'}${ended}`
   }
+  const long = probe.tasks.filter((task) => task.duration >= budgetMs)
+  const cpuMs = cpuMsOfLongTasks(trace.traceEvents, probe.mark, long)
   await test.info().attach('long-task-phases', {
     contentType: 'application/json',
     body: JSON.stringify(
-      Object.entries(probe.worst).map(([name, duration]) => ({
+      [...new Set(probe.tasks.map((task) => task.phase))].map((name) => ({
         attempt: test.info().retry + 1,
         phase: name,
-        longestTaskMs: duration,
+        longestTaskMs: Math.max(
+          ...probe.tasks.filter((task) => task.phase === name).map((task) => task.duration),
+        ),
+        overBudget: long.flatMap((task, i) =>
+          task.phase === name ? [{ ms: task.duration, cpuMs: cpuMs[i] }] : [],
+        ),
         frame: probe.frames[name]?.detail ?? null,
         end: probe.ends[name] ?? null,
       })),
@@ -127,9 +160,10 @@ export async function expectPhasesWithinBudget(page: Page, budgetMs: number) {
       2,
     ),
   })
-  for (const [name, duration] of Object.entries(probe.worst)) {
-    expect(duration, `the longest task while "${name}"; ${describeTask(name)}`).toBeLessThan(
-      budgetMs,
-    )
+  for (const [i, task] of long.entries()) {
+    expect(
+      cpuMs[i],
+      `the processor time of a ${Math.round(task.duration)} ms task while "${task.phase}"; ${describeTask(task.phase)}`,
+    ).toBeLessThan(budgetMs)
   }
 }

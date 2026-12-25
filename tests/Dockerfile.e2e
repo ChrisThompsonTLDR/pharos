@@ -5,3 +5,4 @@ COPY tests/package.json tests/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY tests/playwright.config.ts tests/tsconfig.json ./
 COPY tests/e2e ./e2e
+COPY tests/harness ./harness

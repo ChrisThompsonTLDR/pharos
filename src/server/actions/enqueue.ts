@@ -1,3 +1,4 @@
+import { principalFor } from '../auth/gate'
 import {
   type ActiveReadTarget,
   activeReadTarget,
@@ -6,7 +7,7 @@ import {
 } from '../connections/endpoints'
 import { type EnqueueContext, readEnqueueContext } from '../dbos/read'
 import type { AuditParameterValue } from './audit'
-import { BadRequest, failureResponse, json, signedIn } from './cancel'
+import { BadRequest, failureResponse, json } from './cancel'
 import { type EnqueueRequest, enqueueThroughClient } from './client'
 import { parsePortableArguments } from './portable'
 import { reservedQueuePrefix } from './queueParameters'
@@ -138,7 +139,7 @@ export async function enqueueContextEndpoint(
   request: Request,
   seams: EnqueueSeams = realSeams,
 ): Promise<Response> {
-  await signedIn(deps, request)
+  await principalFor(deps, request)
   const target = await seams.readTarget(deps, request)
   if (target.state === 'none') {
     return failureResponse({

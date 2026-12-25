@@ -1,20 +1,20 @@
 import { percentile } from './stats.ts'
 
 export const recipeIndexes: Record<string, string> = {
-  name: 'CREATE INDEX CONCURRENTLY dbosui_ws_name_created ON dbos.workflow_status (name, created_at DESC);',
+  name: 'CREATE INDEX CONCURRENTLY pharos_ws_name_created ON dbos.workflow_status (name, created_at DESC);',
   executor:
-    'CREATE INDEX CONCURRENTLY dbosui_ws_executor_created ON dbos.workflow_status (executor_id, created_at DESC);',
+    'CREATE INDEX CONCURRENTLY pharos_ws_executor_created ON dbos.workflow_status (executor_id, created_at DESC);',
   version:
-    'CREATE INDEX CONCURRENTLY dbosui_ws_version_created ON dbos.workflow_status (application_version, created_at DESC);',
+    'CREATE INDEX CONCURRENTLY pharos_ws_version_created ON dbos.workflow_status (application_version, created_at DESC);',
   status:
-    'CREATE INDEX CONCURRENTLY dbosui_ws_status_created ON dbos.workflow_status (status, created_at DESC);',
+    'CREATE INDEX CONCURRENTLY pharos_ws_status_created ON dbos.workflow_status (status, created_at DESC);',
   queue:
-    'CREATE INDEX CONCURRENTLY dbosui_ws_queue_created ON dbos.workflow_status (queue_name, created_at DESC) WHERE queue_name IS NOT NULL;',
-  user: 'CREATE INDEX CONCURRENTLY dbosui_ws_user_created ON dbos.workflow_status (authenticated_user, created_at DESC) WHERE authenticated_user IS NOT NULL;',
+    'CREATE INDEX CONCURRENTLY pharos_ws_queue_created ON dbos.workflow_status (queue_name, created_at DESC) WHERE queue_name IS NOT NULL;',
+  user: 'CREATE INDEX CONCURRENTLY pharos_ws_user_created ON dbos.workflow_status (authenticated_user, created_at DESC) WHERE authenticated_user IS NOT NULL;',
 }
 
 export const trigramIndex =
-  'CREATE INDEX CONCURRENTLY dbosui_ws_name_trgm ON dbos.workflow_status USING gin (name gin_trgm_ops);'
+  'CREATE INDEX CONCURRENTLY pharos_ws_name_trgm ON dbos.workflow_status USING gin (name gin_trgm_ops);'
 
 export type MeasureConfig = { id: string; label: string; indexes: string[] }
 

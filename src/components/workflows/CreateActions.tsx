@@ -8,6 +8,7 @@ import {
 } from '../../server/actions/availability'
 import type { Role } from '../../server/auth/policy'
 import type { EnqueueOutcome, SendOutcome } from '../../workflows/actions'
+import { tapLink } from '../responsive/touch'
 import { buttonClass } from './actionStyles'
 import { EnqueueForm } from './EnqueueForm'
 import { searchForNewWorkflow } from './ForkedNotice'
@@ -50,7 +51,7 @@ export function CreateActions({ role, schemaVersion, csrfToken, connectionId }: 
         aria-expanded={menuOpen}
         aria-controls={menuId}
         onClick={() => setMenuOpen((current) => !current)}
-        className={`${buttonClass} min-h-[44px] lg:hidden`}
+        className={`${buttonClass} lg:hidden`}
       >
         <Plus aria-hidden="true" size={14} /> New
         <ChevronDown aria-hidden="true" size={14} className={menuOpen ? 'rotate-180' : undefined} />
@@ -78,7 +79,7 @@ export function CreateActions({ role, schemaVersion, csrfToken, connectionId }: 
                   setDone(null)
                   setOpen(action)
                 }}
-                className={`${buttonClass} max-lg:min-h-[44px] max-lg:w-full`}
+                className={`${buttonClass} max-lg:w-full`}
               >
                 <Icon aria-hidden="true" size={14} /> {standaloneLabel(action)}
               </button>
@@ -109,7 +110,7 @@ export function CreateActions({ role, schemaVersion, csrfToken, connectionId }: 
               to="/workflows"
               search={(previous) => searchForNewWorkflow(previous, done.outcome.newWorkflowId)}
               data-enqueue-link
-              className="break-all font-mono text-accent underline"
+              className={`break-all font-mono text-accent underline ${tapLink}`}
             >
               {done.outcome.newWorkflowId}
             </Link>
@@ -130,7 +131,7 @@ export function CreateActions({ role, schemaVersion, csrfToken, connectionId }: 
               to="/workflows"
               search={(previous) => searchForNewWorkflow(previous, done.outcome.destinationId)}
               data-send-link
-              className="break-all font-mono text-accent underline"
+              className={`break-all font-mono text-accent underline ${tapLink}`}
             >
               {done.outcome.destinationId}
             </Link>

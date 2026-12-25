@@ -1,4 +1,4 @@
-name: dbos-ui
+name: pharos
 
 services:
   db:
@@ -7,15 +7,15 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     environment:
-      POSTGRES_USER: dbosui
-      POSTGRES_DB: dbosui
+      POSTGRES_USER: pharos
+      POSTGRES_DB: pharos
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
     secrets:
       - db_password
     volumes:
       - store-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U dbosui -d dbosui"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pharos -d pharos"]
       interval: 5s
       timeout: 3s
       retries: 20

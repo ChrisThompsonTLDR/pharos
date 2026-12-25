@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { CircleAlert, LoaderCircle, Plus } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { limitText, pollingText, rateLimitText } from '../../queues/format'
 import {
   emptyRegisterForm,
@@ -9,6 +9,7 @@ import {
 } from '../../queues/registerForm'
 import { queuesKey } from '../../queues/useQueues'
 import { ActionError, postRegisterQueue, type RegisterQueueOutcome } from '../../workflows/actions'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass } from '../workflows/actionStyles'
 
 type Props = {
@@ -65,9 +66,7 @@ export function RegisterQueueForm({ csrfToken, onClose, onDone }: Props) {
   const busy = status.step === 'submitting'
   const ready = name !== '' && problem === null
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   function set(key: keyof RegisterFormValues) {
     return (value: string) => setValues((previous) => ({ ...previous, [key]: value }))

@@ -220,7 +220,7 @@ describe('the audit entries of one action', () => {
 
 describe('a write database that does not answer', () => {
   it('is reported with an unknown outcome inside the deadline, and audited as attempted', async () => {
-    writeUrl = 'postgres://dbosui:secret-pw-1@127.0.0.1:1/unreachable'
+    writeUrl = 'postgres://pharos:secret-pw-1@127.0.0.1:1/unreachable'
     const before = await auditCount()
     const started = Date.now()
     const reply = await cancelEndpoint(
@@ -402,7 +402,7 @@ describe('a delete through the same framework', () => {
   })
 
   it('reports a write database that does not answer with an unknown outcome, and audits it as attempted', async () => {
-    writeUrl = 'postgres://dbosui:secret-pw-2@127.0.0.1:1/unreachable'
+    writeUrl = 'postgres://pharos:secret-pw-2@127.0.0.1:1/unreachable'
     const before = await auditCount()
     const reply = await deleteEndpoint(
       depsWith(store.pool, 1_500),

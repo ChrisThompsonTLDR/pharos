@@ -1,6 +1,8 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { CircleCheck, CircleHelp, CircleX, Database, Pencil, RefreshCw, Trash2 } from 'lucide-react'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useFocusAfterBusy, useOpenedFormFocus } from '../components/dialog/focusReturn'
+import { useDialogFocus } from '../components/dialog/useDialogFocus'
 import { cardTable, identifier } from '../components/responsive/cardTable'
 import {
   type ConnectionForEdit,
@@ -38,6 +40,8 @@ function ConnectionsPage() {
   const [problems, setProblems] = useState<Problem[]>([])
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const outcome = useRef<HTMLDivElement>(null)
+  useFocusAfterBusy(busy, outcome)
   useEffect(() => setHydrated(true), [])
   const list = connections?.connections ?? []
 
@@ -144,7 +148,7 @@ function ConnectionsPage() {
         </button>
       </div>
       {error !== null && (
-        <div role="alert" className="text-danger">
+        <div ref={outcome} tabIndex={-1} role="alert" className="text-danger">
           <p>{error}</p>
           {problems.length > 0 && (
             <ul className="mt-1 list-disc pl-5">
@@ -157,7 +161,11 @@ function ConnectionsPage() {
           )}
         </div>
       )}
-      {notice !== null && <p role="status">{notice}</p>}
+      {error === null && notice !== null && (
+        <div ref={outcome} tabIndex={-1} role="status">
+          {notice}
+        </div>
+      )}
       <div className="overflow-x-auto rounded-ui border border-line bg-surface">
         <table className={`w-full text-left ${cardTable.table}`}>
           <caption className="sr-only">DBOS database connections</caption>
@@ -248,29 +256,12 @@ function ConnectionsPage() {
         </table>
       </div>
       {editing?.kind === 'delete' && (
-        <div
-          role="alertdialog"
-          aria-label="Confirm delete"
-          className="rounded-ui border border-line bg-surface p-4"
-        >
-          <p>
-            Delete connection "{editing.connection.name}"? Once the audit log exists, its entries
-            will keep the name this connection had.
-          </p>
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              className={primary}
-              disabled={busy}
-              onClick={() => void confirmDelete(editing.connection)}
-            >
-              Delete connection
-            </button>
-            <button type="button" className={button} onClick={() => setEditing(null)}>
-              Cancel
-            </button>
-          </div>
-        </div>
+        <DeleteConnectionConfirm
+          name={editing.connection.name}
+          busy={busy}
+          onConfirm={() => void confirmDelete(editing.connection)}
+          onCancel={() => setEditing(null)}
+        />
       )}
       {(editing?.kind === 'new' || editing?.kind === 'edit') && (
         <ConnectionForm
@@ -282,6 +273,48 @@ function ConnectionsPage() {
         />
       )}
     </section>
+  )
+}
+
+function DeleteConnectionConfirm({
+  name,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  name: string
+  busy: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  const panel = useRef<HTMLDivElement>(null)
+  useDialogFocus(panel)
+  return (
+    <div
+      ref={panel}
+      tabIndex={-1}
+      role="alertdialog"
+      aria-label="Confirm delete"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !busy) {
+          onCancel()
+        }
+      }}
+      className="rounded-ui border border-line bg-surface p-4"
+    >
+      <p>
+        Delete connection "{name}"? Once the audit log exists, its entries will keep the name this
+        connection had.
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button type="button" className={primary} disabled={busy} onClick={onConfirm}>
+          Delete connection
+        </button>
+        <button type="button" className={button} onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -324,8 +357,12 @@ function ConnectionForm(props: {
   const { editing } = props
   const masked = editing?.keyMismatch === false ? editing : null
   const mismatched = editing?.keyMismatch === true ? editing : null
+  const form = useRef<HTMLFormElement>(null)
+  const nameField = useRef<HTMLInputElement>(null)
+  useOpenedFormFocus(form, nameField)
   return (
     <form
+      ref={form}
       method="post"
       onSubmit={props.onSubmit}
       aria-label={editing === null ? 'Add connection' : `Edit ${editing.name}`}
@@ -344,7 +381,13 @@ function ConnectionForm(props: {
       )}
       <label className="flex flex-col gap-1">
         Name
-        <input name="name" required defaultValue={editing?.name ?? ''} className={field} />
+        <input
+          ref={nameField}
+          name="name"
+          required
+          defaultValue={editing?.name ?? ''}
+          className={field}
+        />
       </label>
       <label className="flex flex-col gap-1">
         {mismatched !== null && !mismatched.usesOneUrl

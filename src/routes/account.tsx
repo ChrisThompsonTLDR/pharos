@@ -1,7 +1,8 @@
 import { createFileRoute, useRouteContext } from '@tanstack/react-router'
 import { KeyRound } from 'lucide-react'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { changePassword } from '../auth/session'
+import { useFocusAfterBusy } from '../components/dialog/focusReturn'
 import { minPasswordLength } from '../server/auth/passwordLimits'
 
 export const Route = createFileRoute('/account')({ component: AccountPage })
@@ -28,6 +29,8 @@ function PasswordForm({ csrfToken }: { csrfToken: string }) {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const outcome = useRef<HTMLParagraphElement>(null)
+  useFocusAfterBusy(busy, outcome)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -62,12 +65,17 @@ function PasswordForm({ csrfToken }: { csrfToken: string }) {
         <KeyRound aria-hidden="true" size={18} /> Change password
       </h1>
       {error !== null && (
-        <p role="alert" className="rounded-ui border border-danger p-2 text-danger">
+        <p
+          ref={outcome}
+          tabIndex={-1}
+          role="alert"
+          className="rounded-ui border border-danger p-2 text-danger"
+        >
           {error}
         </p>
       )}
       {notice !== null && (
-        <p role="status" className="rounded-ui border border-line p-2">
+        <p ref={outcome} tabIndex={-1} role="status" className="rounded-ui border border-line p-2">
           {notice}
         </p>
       )}

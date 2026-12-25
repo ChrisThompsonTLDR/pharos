@@ -135,7 +135,7 @@ export const scratch = (name: string) => join(work, `${name}-${copies++}`)
 export function makeSmallRepository(): void {
   vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
   beforeAll(() => {
-    work = realpathSync(mkdtempSync(join(tmpdir(), 'dbos-ui-scripts-test-')))
+    work = realpathSync(mkdtempSync(join(tmpdir(), 'pharos-scripts-test-')))
     template = join(work, 'template')
     new Repo(template).write(FILES)
     for (const name of ['test', 'test-command.ts', 'test-names.ts', 'test-process.ts'])

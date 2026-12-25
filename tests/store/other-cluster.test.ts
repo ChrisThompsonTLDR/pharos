@@ -11,7 +11,7 @@ afterAll(async () => {
 
 describe('a write url on another Postgres cluster', () => {
   it('is refused even when the database has the same name and the same schema version', async () => {
-    const name = `dbos_ui_test_${randomUUID().replaceAll('-', '')}`
+    const name = `pharos_test_${randomUUID().replaceAll('-', '')}`
     const first = await createDbosDatabase(132, { name })
     const second = await createDbosDatabase(132, { name, cluster: 'PHAROS_TEST_OTHER_PG_URL' })
     created.push(first, second)

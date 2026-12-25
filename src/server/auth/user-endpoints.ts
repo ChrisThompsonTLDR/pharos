@@ -1,5 +1,5 @@
 import { nullWhenNotJson, readJsonBody } from '../requestBody'
-import { type AuthDeps, type Principal, principalOf } from './gate'
+import { type AuthDeps, principalFor } from './gate'
 import { addUser, listUsers, removeUser, UserAdminError, updateUser } from './user-admin'
 
 function json(status: number, body: unknown): Response {
@@ -31,15 +31,6 @@ async function bodyOf(request: Request): Promise<Record<string, unknown>> {
   return body as Record<string, unknown>
 }
 
-async function actorOf(deps: AuthDeps, request: Request): Promise<Principal> {
-  const principal = await principalOf(deps, request)
-  if (principal === null) {
-    // The gate saw a live session; another request can end it before this handler reads it again.
-    throw new UserAdminError(401, 'unauthenticated', 'Sign in first')
-  }
-  return principal
-}
-
 export function listUsersEndpoint(deps: AuthDeps): Promise<Response> {
   return handle(deps, async () => json(200, { users: await listUsers(deps.pool) }))
 }
@@ -49,7 +40,7 @@ export function createUserEndpoint(deps: AuthDeps, request: Request): Promise<Re
     const body = await bodyOf(request)
     const user = await addUser(
       deps.pool,
-      await actorOf(deps, request),
+      await principalFor(deps, request),
       body as Parameters<typeof addUser>[2],
     )
     return json(201, { user })
@@ -60,7 +51,7 @@ export function updateUserEndpoint(deps: AuthDeps, request: Request, id: string)
   return handle(deps, async () => {
     const user = await updateUser(
       deps.pool,
-      await actorOf(deps, request),
+      await principalFor(deps, request),
       id,
       await bodyOf(request),
     )
@@ -74,7 +65,7 @@ export function deleteUserEndpoint(
   id: string,
 ): Promise<Response> {
   return handle(deps, async () => {
-    await removeUser(deps.pool, await actorOf(deps, request), id)
+    await removeUser(deps.pool, await principalFor(deps, request), id)
     return json(200, {})
   })
 }

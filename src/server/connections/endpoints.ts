@@ -1,4 +1,4 @@
-import { type AuthDeps, type Principal, principalOf } from '../auth/gate'
+import { type AuthDeps, type Principal, principalFor } from '../auth/gate'
 import { type CheckFailure, type CheckReport, checkConnection } from '../dbos/check'
 import { describeFailure } from '../dbos/errors'
 import { closeReadPoolsFor, type GateResult, gateConnection } from '../dbos/gate'
@@ -58,13 +58,6 @@ class CheckRefusedError extends Error {
   }
 }
 
-export class SessionEndedError extends Error {
-  constructor() {
-    super('Sign in first')
-    this.name = 'SessionEndedError'
-  }
-}
-
 export type ConnectionsView = {
   connections: ConnectionSummary[]
   activeId: string | null
@@ -76,9 +69,6 @@ function json(status: number, body: unknown): Response {
 }
 
 function failure(error: unknown): Response {
-  if (error instanceof SessionEndedError) {
-    return json(401, { error: 'unauthenticated', message: error.message })
-  }
   if (error instanceof ConnectionInputError) {
     return json(400, { error: 'bad_request', message: error.message })
   }
@@ -113,15 +103,6 @@ async function readBody(request: Request): Promise<unknown> {
     }
     throw error
   }
-}
-
-export async function principalFor(deps: AuthDeps, request: Request): Promise<Principal> {
-  const principal = await principalOf(deps, request)
-  if (principal === null) {
-    // The gate saw a live session; another request can end it before this handler reads it again.
-    throw new SessionEndedError()
-  }
-  return principal
 }
 
 async function holderOf(deps: AuthDeps, request: Request): Promise<ActiveHolder> {

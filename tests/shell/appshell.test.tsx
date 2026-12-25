@@ -133,7 +133,7 @@ describe('header on a phone', () => {
     )
     const pressable = html.match(/<(?:button|a|label|select aria-label)[^>]*>/g) ?? []
     expect(pressable.length).toBeGreaterThanOrEqual(6)
-    for (const tag of pressable) expect(tag).toContain('max-sm:min-h-[44px]')
+    for (const tag of pressable) expect(tag).toContain('max-lg:min-h-[44px]')
   })
 
   it('never lets a chip break across lines', () => {

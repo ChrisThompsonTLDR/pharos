@@ -34,7 +34,7 @@ export type TestDatabase = { url: string; drop(): Promise<void> }
 
 export async function createDatabase(
   cluster: Cluster = 'PHAROS_TEST_PG_URL',
-  name = `dbos_ui_test_${randomUUID().replaceAll('-', '')}`,
+  name = `pharos_test_${randomUUID().replaceAll('-', '')}`,
 ): Promise<TestDatabase> {
   const admin = new pg.Client({ connectionString: adminUrl(cluster).toString() })
   await admin.connect()

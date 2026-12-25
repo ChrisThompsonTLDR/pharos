@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Principal } from '../auth/gate'
+import { type Principal, principalFor } from '../auth/gate'
 import {
   type ActiveReadTarget,
   type ActiveWriteTarget,
@@ -17,15 +17,7 @@ import {
   recordOutcome,
 } from './audit'
 import { actionsSupported, actionsUnsupportedMessage, stateRefusal } from './availability'
-import {
-  BadRequest,
-  failureResponse,
-  json,
-  requestBody,
-  scopeOf,
-  signedIn,
-  validWorkflowId,
-} from './cancel'
+import { BadRequest, failureResponse, json, requestBody, scopeOf, validWorkflowId } from './cancel'
 import { forkThroughClient } from './client'
 import { connectionChanged, connectionOfScope } from './connectionCheck'
 import {
@@ -213,7 +205,7 @@ export async function forkScopeEndpoint(
   request: Request,
   seams: ForkSeams = realSeams,
 ): Promise<Response> {
-  await signedIn(deps, request)
+  await principalFor(deps, request)
   let workflowId: string
   try {
     workflowId = validWorkflowId(new URL(request.url).searchParams.get('id'))
@@ -323,7 +315,7 @@ export async function forkEndpoint(
   request: Request,
   seams: ForkSeams = realSeams,
 ): Promise<Response> {
-  const principal: Principal = await signedIn(deps, request)
+  const principal: Principal = await principalFor(deps, request)
   const entry: AuditEntry = {
     actor: principal.username,
     actorId: principal.userId,

@@ -80,7 +80,7 @@ export function DetailTabs({
               aria-disabled={enabled ? undefined : true}
               disabled={!enabled}
               onClick={() => setActive(tab.id)}
-              className={`shrink-0 rounded-t-ui px-[8px] py-[6px] text-[13px] ${
+              className={`shrink-0 max-lg:min-w-[44px] rounded-t-ui px-[8px] py-[6px] text-[13px] ${
                 selected
                   ? 'border-b-2 border-accent font-semibold text-ink'
                   : enabled

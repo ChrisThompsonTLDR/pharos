@@ -14,17 +14,17 @@ Use your own role names and passwords. The statements name the schema `dbos`, th
 `USAGE` on the schema and `SELECT` on 12 tables, plus `external_objects` from schema version 131 (13 tables). It needs no `EXECUTE` on any function and no sequence rights, and it does not read `event_dispatch_kv`.
 
 ```sql
-CREATE ROLE dbosui_ro LOGIN PASSWORD '<secret>' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-GRANT USAGE ON SCHEMA dbos TO dbosui_ro;
+CREATE ROLE pharos_ro LOGIN PASSWORD '<secret>' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+GRANT USAGE ON SCHEMA dbos TO pharos_ro;
 GRANT SELECT ON
   dbos.application_versions, dbos.dbos_migrations, dbos.notifications, dbos.operation_outputs,
   dbos.queues, dbos.streams, dbos.workflow_events, dbos.workflow_events_history,
   dbos.workflow_input, dbos.workflow_output, dbos.workflow_schedules, dbos.workflow_status
-TO dbosui_ro;
-GRANT SELECT ON dbos.external_objects TO dbosui_ro;   -- schema version 131 and up only
+TO pharos_ro;
+GRANT SELECT ON dbos.external_objects TO pharos_ro;   -- schema version 131 and up only
 -- optional, defense in depth (not a boundary):
-ALTER ROLE dbosui_ro SET default_transaction_read_only = on;
-ALTER ROLE dbosui_ro SET statement_timeout = '30s';
+ALTER ROLE pharos_ro SET default_transaction_read_only = on;
+ALTER ROLE pharos_ro SET statement_timeout = '30s';
 ```
 
 - The `default_transaction_read_only` setting is advice, not a boundary: a session can switch it off. The grants are the boundary. The app also runs every read in a `BEGIN READ ONLY` transaction. Use these two `ALTER ROLE` lines only on a role that is never the write URL.
@@ -36,19 +36,19 @@ ALTER ROLE dbosui_ro SET statement_timeout = '30s';
 Eleven tables with per-table privileges, no `TRUNCATE`, no function grants:
 
 ```sql
-CREATE ROLE dbosui_rw LOGIN PASSWORD '<secret>' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-GRANT USAGE ON SCHEMA dbos TO dbosui_rw;
-GRANT SELECT, UPDATE                 ON dbos.application_versions    TO dbosui_rw;
-GRANT SELECT, INSERT, DELETE         ON dbos.notifications           TO dbosui_rw;
-GRANT SELECT, INSERT, DELETE         ON dbos.operation_outputs       TO dbosui_rw;
-GRANT SELECT, INSERT, UPDATE, DELETE ON dbos.queues                  TO dbosui_rw;
-GRANT SELECT, INSERT, DELETE         ON dbos.streams                 TO dbosui_rw;
-GRANT SELECT, INSERT, DELETE         ON dbos.workflow_events         TO dbosui_rw;
-GRANT SELECT, INSERT, DELETE         ON dbos.workflow_events_history TO dbosui_rw;
-GRANT SELECT, INSERT, DELETE         ON dbos.workflow_input          TO dbosui_rw;
-GRANT SELECT, DELETE                 ON dbos.workflow_output         TO dbosui_rw;
-GRANT SELECT, INSERT, UPDATE, DELETE ON dbos.workflow_schedules      TO dbosui_rw;
-GRANT SELECT, INSERT, UPDATE, DELETE ON dbos.workflow_status         TO dbosui_rw;
+CREATE ROLE pharos_rw LOGIN PASSWORD '<secret>' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+GRANT USAGE ON SCHEMA dbos TO pharos_rw;
+GRANT SELECT, UPDATE                 ON dbos.application_versions    TO pharos_rw;
+GRANT SELECT, INSERT, DELETE         ON dbos.notifications           TO pharos_rw;
+GRANT SELECT, INSERT, DELETE         ON dbos.operation_outputs       TO pharos_rw;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbos.queues                  TO pharos_rw;
+GRANT SELECT, INSERT, DELETE         ON dbos.streams                 TO pharos_rw;
+GRANT SELECT, INSERT, DELETE         ON dbos.workflow_events         TO pharos_rw;
+GRANT SELECT, INSERT, DELETE         ON dbos.workflow_events_history TO pharos_rw;
+GRANT SELECT, INSERT, DELETE         ON dbos.workflow_input          TO pharos_rw;
+GRANT SELECT, DELETE                 ON dbos.workflow_output         TO pharos_rw;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbos.workflow_schedules      TO pharos_rw;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbos.workflow_status         TO pharos_rw;
 ```
 
 - This is the union over 38 client calls (7 reads, 29 actions and the 2 documented SQL functions), measured with the TypeScript client on Postgres 15.20 and 18.7, schema 125 with client 5.4.0 and schema 132 with client 5.6.0. Every call passed under exactly this set, also with the read-only grants added. Every action the app performs today is inside it: no queue or schedule action needs a privilege beyond the eleven tables above.
@@ -61,7 +61,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON dbos.workflow_status         TO dbosui_r
 Postgres grants `CONNECT` on a database to everyone by default. If your database revoked it, add:
 
 ```sql
-GRANT CONNECT ON DATABASE <database> TO dbosui_ro, dbosui_rw;
+GRANT CONNECT ON DATABASE <database> TO pharos_ro, pharos_rw;
 ```
 
 ## Measured grants per action
@@ -94,6 +94,6 @@ A grant on existing tables does not reach a table that a later DBOS migration cr
 - Re-run the grants after each DBOS upgrade that the app supports; or
 - Set default privileges before the migration. The statement must name the role that runs the DBOS migrations, or it has no effect on the tables that role creates:
 
-  `ALTER DEFAULT PRIVILEGES FOR ROLE <the role that runs DBOS migrations> IN SCHEMA dbos GRANT SELECT ON TABLES TO dbosui_ro`
+  `ALTER DEFAULT PRIVILEGES FOR ROLE <the role that runs DBOS migrations> IN SCHEMA dbos GRANT SELECT ON TABLES TO pharos_ro`
 
   This grants every table a future migration adds, including ones the app never reads, so it is opt-in and not part of the contract.

@@ -6,7 +6,7 @@ suffix="${2:?usage: verify-quick-start.sh <image-tag> <run-suffix>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
-project="dbos-ui-qs-${suffix}"
+project="pharos-qs-${suffix}"
 export COMPOSE_PROJECT_NAME="$project"
 export PHAROS_IMAGE="$image"
 export PHAROS_PUBLISH="127.0.0.1:"
@@ -19,6 +19,10 @@ leftovers() {
   docker network ls --filter "label=com.docker.compose.project=${project}" -q
 }
 
+# A rerun has the project name of the attempt before it, whose containers are left when its machine stopped.
+if [ -n "$(leftovers)" ]; then
+  docker compose -p "$project" down --volumes --remove-orphans
+fi
 if [ -n "$(leftovers)" ]; then
   echo "the compose project ${project} already has containers, volumes or networks; remove it first" >&2
   exit 1

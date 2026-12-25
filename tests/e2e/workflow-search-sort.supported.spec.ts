@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { expect, type Page, test } from '@playwright/test'
 import type { FixtureHandle } from '../harness/config.ts'
+import { enterPhase, expectPhasesWithinBudget, installProbeNow } from './frame-probe.ts'
 import { api, loadStack, type Signed, signInApi, urlWithDatabase, withClient } from './support.ts'
 
 const stack = loadStack()
@@ -220,19 +221,8 @@ test.describe('search and sort on the list', () => {
     await signIn(page)
     await openList(page, `?range=1h&search=${matching}&sort=name`)
     await expect(page.locator(cards)).toHaveCount(50)
-    await page.evaluate(() => {
-      const probe = { phase: 'idle', worst: {} as Record<string, number> }
-      ;(window as unknown as { __probe: typeof probe }).__probe = probe
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
-          probe.worst[probe.phase] = Math.max(probe.worst[probe.phase] ?? 0, entry.duration)
-        }
-      }).observe({ type: 'longtask', buffered: false })
-    })
-    const phase = (name: string) =>
-      page.evaluate((next) => {
-        ;(window as unknown as { __probe: { phase: string } }).__probe.phase = next
-      }, name)
+    await installProbeNow(page, { phase: 'idle', rowSelector: null })
+    const phase = (name: string) => enterPhase(page, name)
     await phase('sorted list 50 to 100')
     await page.getByRole('button', { name: 'Load more' }).click()
     await expect(page.locator(cards)).toHaveCount(100)
@@ -240,11 +230,6 @@ test.describe('search and sort on the list', () => {
     await page.getByRole('button', { name: 'Load more' }).click()
     await expect(page.locator(cards)).toHaveCount(130)
     await phase('idle')
-    const worst = await page.evaluate(
-      () => (window as unknown as { __probe: { worst: Record<string, number> } }).__probe.worst,
-    )
-    for (const [name, duration] of Object.entries(worst)) {
-      expect(duration, `the longest task while "${name}"`).toBeLessThan(250)
-    }
+    await expectPhasesWithinBudget(page, 250)
   })
 })

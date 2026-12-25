@@ -49,9 +49,9 @@ export function pickAuthFixture<T extends { schemaVersion: number }>(fixtures: T
 
 export const roles = {
   app: 'dbos_app',
-  readOnly: 'dbosui_ro',
-  write: 'dbosui_rw',
-  store: 'dbosui_store',
+  readOnly: 'pharos_ro',
+  write: 'pharos_rw',
+  store: 'pharos_store',
 } as const
 
 export const apps = {

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
 import { useExecutors } from '../../executors/useExecutors'
 import { clearFilters } from '../../workflows/filterSearch'
+import { tapLink } from '../responsive/touch'
 import { EnqueuedHint } from './EnqueuedHint'
 import type { Forked } from './ForkConfirm'
 
@@ -32,7 +33,7 @@ export function ForkedNotice({
           to="/workflows"
           search={(previous) => searchForNewWorkflow(previous, forked.newWorkflowId)}
           data-fork-link
-          className="break-all font-mono text-accent underline"
+          className={`break-all font-mono text-accent underline ${tapLink}`}
         >
           {forked.newWorkflowId}
         </Link>

@@ -5,7 +5,7 @@ import re
 import subprocess
 import sys
 
-MARKER = "/tmp/dbos-ui-pickle-marker"
+MARKER = "/tmp/pharos-pickle-marker"
 
 
 class WritesTheMarker:

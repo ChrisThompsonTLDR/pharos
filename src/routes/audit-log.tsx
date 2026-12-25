@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useCallback, useState } from 'react'
 import {
   type AuditFilterValues,
   fetchAuditPage,
@@ -59,10 +59,10 @@ function AuditLogScreen() {
     })
   }
 
-  function showDetails(parent: string) {
+  const showDetails = useCallback((parent: string) => {
     setDraft(emptyDraft)
     setFilters({ ...noFilters, parent })
-  }
+  }, [])
 
   function clear() {
     setDraft(emptyDraft)

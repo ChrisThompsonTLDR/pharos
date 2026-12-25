@@ -19,7 +19,7 @@ const asked = vi.hoisted(() => ({ principal: null as Principal | null }))
 
 vi.mock('../auth/gate', async (original) => ({
   ...(await original<typeof import('../auth/gate')>()),
-  principalOf: async () => asked.principal,
+  principalFor: async () => asked.principal,
 }))
 
 type Row = {

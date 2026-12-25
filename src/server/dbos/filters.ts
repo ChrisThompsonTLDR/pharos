@@ -81,10 +81,10 @@ export const maxFilterValues = 100
 export const maxFilterValueLength = 1_024
 
 export const recipeNames: Record<DetectableField, string> = {
-  name: 'dbosui_ws_name_created',
-  executor: 'dbosui_ws_executor_created',
-  applicationVersion: 'dbosui_ws_version_created',
-  user: 'dbosui_ws_user_created',
+  name: 'pharos_ws_name_created',
+  executor: 'pharos_ws_executor_created',
+  applicationVersion: 'pharos_ws_version_created',
+  user: 'pharos_ws_user_created',
 }
 
 export function valueLabel(value: FilterValue): string {

@@ -154,7 +154,7 @@ cd pharos</code></pre>
   db_password="$(openssl rand -hex 24)"
   {
     echo "PHAROS_SECRET_DB_PASSWORD=$db_password"
-    echo "PHAROS_SECRET_STORE_URL=postgres://dbosui:$db_password@db:5432/dbosui"
+    echo "PHAROS_SECRET_STORE_URL=postgres://pharos:$db_password@db:5432/pharos"
     echo "PHAROS_SECRET_ENCRYPTION_KEY=$(openssl rand -base64 32)"
     echo "PHAROS_SECRET_ADMIN_PASSWORD=$(openssl rand -base64 18)"
   } &gt; .env

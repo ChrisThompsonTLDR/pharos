@@ -108,8 +108,8 @@ describe('the row bound for filters on columns without an index', () => {
     expect(message).toContain('application version')
     expect(message).toContain(`covers only the ${scanBoundWords(bound)}`)
     expect(message).toContain('lifts the bound')
-    expect(message).toContain('dbosui_ws_name_created')
-    expect(message).toContain('dbosui_ws_version_created')
+    expect(message).toContain('pharos_ws_name_created')
+    expect(message).toContain('pharos_ws_version_created')
     expect(message).toContain('docs/index-recipes.md')
   })
 
@@ -133,7 +133,7 @@ describe('the row bound for filters on columns without an index', () => {
     expect(message).toContain('read in full for this range')
     expect(message).toContain('no database index')
     expect(message).not.toContain('covers only')
-    expect(message).toContain('dbosui_ws_name_created')
+    expect(message).toContain('pharos_ws_name_created')
   })
 })
 

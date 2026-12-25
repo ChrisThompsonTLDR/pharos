@@ -18,7 +18,7 @@ afterEach(async () => {
 })
 
 function migrationsDir(...files: [name: string, sql: string][]) {
-  const dir = mkdtempSync(join(tmpdir(), 'dbos-ui-migrations-'))
+  const dir = mkdtempSync(join(tmpdir(), 'pharos-migrations-'))
   for (const [name, sql] of files) {
     writeFileSync(join(dir, name), sql)
   }
@@ -123,7 +123,7 @@ describe('the store', () => {
 
   it('refuses to run when the store is unreachable and does not print the password', async () => {
     const failure = migrateStore(
-      'postgres://dbos_ui:hunter2@127.0.0.1:1/dbos_ui',
+      'postgres://pharos:hunter2@127.0.0.1:1/pharos',
       defaultMigrationsDir,
       quiet,
     )
@@ -156,7 +156,7 @@ describe('the store', () => {
 
   it('ships migrations that can be copied elsewhere and still apply', async () => {
     const database = await freshDatabase()
-    const copy = mkdtempSync(join(tmpdir(), 'dbos-ui-copy-'))
+    const copy = mkdtempSync(join(tmpdir(), 'pharos-copy-'))
     cpSync(defaultMigrationsDir, copy, { recursive: true })
     await migrateStore(database.url, copy, quiet)
   })

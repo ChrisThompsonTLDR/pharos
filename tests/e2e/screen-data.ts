@@ -21,6 +21,13 @@ export type ScreenData = {
   tag: string
   /** One workflow with steps, an event and a related child, opened on the detail tabs. */
   selectedWorkflow: string
+  /** The id of the seeded workflow with this status. */
+  workflowWith: (status: (typeof statuses)[number]) => string
+  fixture: FixtureHandle
+  connectionName: string
+  /** The superuser on the copy, for rows that one spec adds. */
+  adminDatabaseUrl: string
+  admin: Signed
   cleanUp: () => Promise<void>
 }
 
@@ -39,7 +46,7 @@ export async function prepareScreenData(prefix: string): Promise<ScreenData> {
     c.query(`create database "${clone}" template "${fixture.frozenDatabase}"`),
   )
   const now = Date.now()
-  const workflowId = (status: string) => `screen-${tag}-${status.toLowerCase()}`
+  const workflowId = (status: (typeof statuses)[number]) => `screen-${tag}-${status.toLowerCase()}`
   const selectedWorkflow = workflowId('SUCCESS')
   await withClient(adminFor(clone), async (c) => {
     for (const [index, status] of statuses.entries()) {
@@ -101,6 +108,11 @@ export async function prepareScreenData(prefix: string): Promise<ScreenData> {
   return {
     tag,
     selectedWorkflow,
+    workflowWith: workflowId,
+    fixture,
+    connectionName: `screens-${tag}`,
+    adminDatabaseUrl: adminFor(clone),
+    admin,
     cleanUp: async () => {
       await api(admin, 'DELETE', `/api/connections/${connectionId}`)
       await withClient(stack.adminUrl, (c) =>

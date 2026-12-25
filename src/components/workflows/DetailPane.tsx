@@ -24,6 +24,11 @@ import { ErrorText } from './ErrorText'
 import { ListError, StaleBanner } from './ListStates'
 import { StatusLabel } from './WorkflowCard'
 
+function openedByKeyboard(): boolean {
+  const active = document.activeElement
+  return active === document.body || active?.matches('[data-workflow-id]:focus-visible') === true
+}
+
 const paneClass = 'min-w-0 rounded-ui border border-line bg-surface p-4'
 const failedStatuses = new Set(['ERROR', 'MAX_RECOVERY_ATTEMPTS_EXCEEDED'])
 const closeButton =
@@ -221,7 +226,7 @@ export function DetailPane({
   useEffect(() => {
     if (seenId.current !== id && id !== undefined) {
       followedLink.current = false
-      if (document.activeElement === document.body) {
+      if (openedByKeyboard()) {
         if (idNode.current?.textContent === id) {
           idNode.current.focus()
         } else {
@@ -235,7 +240,9 @@ export function DetailPane({
     idNode.current = node
     if (node !== null && followedLink.current) {
       followedLink.current = false
-      node.focus()
+      if (openedByKeyboard()) {
+        node.focus()
+      }
     }
   }
   if (id === undefined) {

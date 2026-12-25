@@ -251,7 +251,7 @@ describe('the documented grants are the measured grants', () => {
 
   it('documents the connect grant with a database placeholder', () => {
     expect(statements(blocks[2] as string)).toEqual([
-      'GRANT CONNECT ON DATABASE <database> TO dbosui_ro, dbosui_rw',
+      'GRANT CONNECT ON DATABASE <database> TO pharos_ro, pharos_rw',
     ])
   })
 
@@ -761,5 +761,28 @@ describe('the release policy names only commands, files and settings that exist'
     expect(script).toContain('git archive')
     expect(script).toContain('/health')
     expect(script).toContain('PHAROS_IMAGE')
+  })
+})
+
+describe('the keyboard documentation', () => {
+  const accessibility = read('docs/accessibility.md')
+  const keyboardSpec = `${read('tests/e2e/keyboard.supported.spec.ts')}${read('tests/e2e/keyboard.ts')}`
+  const documentedKeys = [
+    ...new Set(
+      [...accessibility.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1] as string),
+    ),
+  ]
+
+  it('is linked from the README', () => {
+    expect(readme).toContain('(docs/accessibility.md)')
+  })
+
+  it('lists keys', () => {
+    expect(documentedKeys).toContain('Tab')
+    expect(documentedKeys).toContain('Escape')
+  })
+
+  it.each(documentedKeys)('has the spec press %s', (key) => {
+    expect(keyboardSpec).toContain(`press('${key}')`)
   })
 })

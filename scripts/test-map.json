@@ -28,6 +28,7 @@
     "scripts/test-repo.ts",
     "scripts/test-suites.ts",
     "scripts/ci-build-image.sh",
+    "scripts/ci-buildkitd.toml",
     "scripts/probe-app.mjs",
     "scripts/verify-*.sh",
     "scripts/run-acceptance.sh",
@@ -48,10 +49,15 @@
     "auth.auth.spec.ts",
     "connection-check.harness.spec.ts",
     "connections.auth.spec.ts",
+    "frame-probe.harness.spec.ts",
     "marketing-screenshots.harness.spec.ts",
     "users.auth.spec.ts"
   ],
-  "everyScreen": ["accessibility.supported.spec.ts", "narrow-widths.supported.spec.ts"],
+  "everyScreen": [
+    "accessibility.supported.spec.ts",
+    "keyboard.supported.spec.ts",
+    "narrow-widths.supported.spec.ts"
+  ],
   "screens": {
     "workflows": {
       "paths": [
@@ -154,7 +160,11 @@
     "tests/e2e/support.ts",
     "tests/e2e/screens.ts",
     "tests/e2e/screen-data.ts",
+    "tests/e2e/dialogs.ts",
+    "tests/e2e/keyboard.ts",
+    "tests/e2e/layout-findings.ts",
     "tests/e2e/frame-probe.ts",
+    "tests/e2e/frame-cpu.ts",
     "tests/e2e/research",
     "tests/store"
   ]

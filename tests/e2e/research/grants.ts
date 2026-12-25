@@ -28,7 +28,7 @@ export function parseResearchGrants(sql: string): ResearchGrants {
   let externalObjects = false
   const write: [string, string[]][] = []
   for (const statement of statements(sql)) {
-    const match = /^GRANT (.+) ON (.+) TO (dbosui_ro|dbosui_rw)$/.exec(statement)
+    const match = /^GRANT (.+) ON (.+) TO (pharos_ro|pharos_rw)$/.exec(statement)
     if (match === null) {
       continue
     }
@@ -37,7 +37,7 @@ export function parseResearchGrants(sql: string): ResearchGrants {
     }
     const privileges = (match[1] as string).split(',').map((p) => p.trim())
     const tables = (match[2] as string).split(',').map((t) => t.trim().replace(/^dbos\./, ''))
-    if (match[3] === 'dbosui_ro') {
+    if (match[3] === 'pharos_ro') {
       if (privileges.join() !== 'SELECT') {
         throw new Error(`the research gives the read-only role ${privileges.join()}, not SELECT`)
       }

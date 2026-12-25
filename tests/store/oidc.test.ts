@@ -17,8 +17,8 @@ import {
 import { createDatabase, query, type TestDatabase } from './postgres'
 import { runUntilExit, startServer, testEncryptionKey } from './server'
 
-const sessionCookie = '__Host-dbos-ui-session'
-const flowCookie = '__Host-dbos-ui-oidc-flow'
+const sessionCookie = '__Host-pharos-session'
+const flowCookie = '__Host-pharos-oidc-flow'
 const flowKey = flowKeyFrom(Buffer.from(testEncryptionKey, 'base64'))
 
 function resealed(cookie: string, change: Partial<FlowState>): string {

@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate, useRouteContext } from '@tanstack/react-router'
 import { ListFilter, LoaderCircle } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { focusIsLost } from '../components/dialog/focusReturn'
+import { tapLink } from '../components/responsive/touch'
 import { BulkBar } from '../components/workflows/BulkBar'
 import { BulkConfirm } from '../components/workflows/BulkConfirm'
 import { BulkProgress } from '../components/workflows/BulkProgress'
@@ -233,6 +235,49 @@ function WorkflowsScreen() {
     [],
   )
   const loadedIds = workflows.map((workflow) => workflow.id)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const runRegion = useRef<HTMLDivElement>(null)
+  const cards = useRef<HTMLUListElement>(null)
+  const loadMoreButton = useRef<HTMLButtonElement>(null)
+  const loadedBefore = useRef<number | null>(null)
+  const removedControl = useRef(false)
+  const previous = useRef({ workflow: search.workflow, bulkRun: search.bulkRun })
+  useEffect(() => {
+    const { workflow, bulkRun } = previous.current
+    previous.current = { workflow: search.workflow, bulkRun: search.bulkRun }
+    if (!focusIsLost()) {
+      return
+    }
+    if (bulkRun !== search.bulkRun) {
+      const target = search.bulkRun === undefined ? heading.current : runRegion.current
+      target?.focus()
+    } else if (workflow !== undefined && search.workflow === undefined) {
+      const card = cards.current?.querySelector<HTMLElement>(
+        `[data-workflow-id="${CSS.escape(workflow)}"]`,
+      )
+      const target = card ?? heading.current
+      target?.focus()
+    }
+  }, [search.workflow, search.bulkRun])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the applied filters and search are the trigger
+  useEffect(() => {
+    if (removedControl.current) {
+      removedControl.current = false
+      if (focusIsLost()) {
+        heading.current?.focus()
+      }
+    }
+  }, [filterQuery])
+  useEffect(() => {
+    const before = loadedBefore.current
+    if (before === null || mountedCards <= before) {
+      return
+    }
+    loadedBefore.current = null
+    if (focusIsLost() || document.activeElement === loadMoreButton.current) {
+      cards.current?.querySelectorAll<HTMLElement>('[data-workflow-id]')[before]?.focus()
+    }
+  }, [mountedCards])
   const loadedSelection = loadedState(selection, loadedIds)
   const failure = query.error instanceof WorkflowListError ? query.error : undefined
   if (query.error !== null && failure === undefined) {
@@ -344,7 +389,12 @@ function WorkflowsScreen() {
           >
             <ListFilter aria-hidden="true" size={14} /> Filters
           </button>
-          <h1 id="workflows-heading" className="text-[18px] font-semibold">
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            id="workflows-heading"
+            className="text-[18px] font-semibold"
+          >
             Workflows
           </h1>
           <span data-scope={search.application ?? 'all'} className="text-muted">
@@ -367,7 +417,7 @@ function WorkflowsScreen() {
             <Link
               to="/workflows"
               search={(previous) => ({ ...previous, after: undefined, through: undefined })}
-              className="ml-auto text-accent underline"
+              className={`ml-auto text-accent underline ${tapLink}`}
             >
               Back to the newest
             </Link>
@@ -380,17 +430,19 @@ function WorkflowsScreen() {
           connectionId={activeId}
         />
         {search.bulkRun !== undefined && (
-          <BulkProgress
-            key={search.bulkRun}
-            runId={search.bulkRun}
-            csrfToken={session.csrfToken}
-            onDismiss={() =>
-              void navigate({
-                to: '/workflows',
-                search: (previous) => ({ ...previous, bulkRun: undefined }),
-              })
-            }
-          />
+          <div ref={runRegion} tabIndex={-1} className="outline-none">
+            <BulkProgress
+              key={search.bulkRun}
+              runId={search.bulkRun}
+              csrfToken={session.csrfToken}
+              onDismiss={() =>
+                void navigate({
+                  to: '/workflows',
+                  search: (previous) => ({ ...previous, bulkRun: undefined }),
+                })
+              }
+            />
+          </div>
         )}
         <ListControls
           search={list.search}
@@ -415,10 +467,14 @@ function WorkflowsScreen() {
         />
         <ActiveFilters
           filters={filters}
-          onRemove={(field, value) =>
+          onRemove={(field, value) => {
+            removedControl.current = true
             changeFilters((previous) => removeFilterValue(previous, field, value))
-          }
-          onClear={() => changeFilters(() => clearFilters())}
+          }}
+          onClear={() => {
+            removedControl.current = true
+            changeFilters(() => clearFilters())
+          }}
         />
         {query.isRefetchError && failure !== undefined && first !== undefined && (
           <StaleBanner error={failure} updatedAt={query.dataUpdatedAt} onRetry={retry} />
@@ -432,9 +488,15 @@ function WorkflowsScreen() {
             rangeLabel={rangeLabel}
             wider={rangeSearch.range !== '7d' && scan === null}
             filters={filters}
-            onClear={() => changeFilters(() => clearFilters())}
+            onClear={() => {
+              removedControl.current = true
+              changeFilters(() => clearFilters())
+            }}
             search={list.search}
-            onClearSearch={() => changeFilters((previous) => setSearch(previous, '', 'prefix'))}
+            onClearSearch={() => {
+              removedControl.current = true
+              changeFilters((previous) => setSearch(previous, '', 'prefix'))
+            }}
           />
         )}
         {first !== undefined && workflows.length > 0 && (
@@ -492,6 +554,7 @@ function WorkflowsScreen() {
               />
             )}
             <ul
+              ref={cards}
               className="grid gap-2"
               aria-label={
                 list.sort === null
@@ -516,9 +579,13 @@ function WorkflowsScreen() {
             )}
             {query.hasNextPage && (
               <button
+                ref={loadMoreButton}
                 type="button"
                 disabled={query.isFetchingNextPage}
-                onClick={() => void loadMore()}
+                onClick={() => {
+                  loadedBefore.current = workflows.length
+                  void loadMore()
+                }}
                 className="mt-3 inline-flex items-center gap-2 rounded-ui border border-line bg-surface px-3 py-[6px] hover:bg-surface-2 disabled:opacity-60"
               >
                 {query.isFetchingNextPage && (

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { type Principal, principalOf } from '../auth/gate'
+import { type Principal, principalFor } from '../auth/gate'
 import { activeWriteTarget, type ConnectionDeps } from '../connections/endpoints'
 import { hasControlCharacter } from '../controlCharacters'
 import { countCap, readCancelScope } from '../dbos/read'
@@ -197,20 +197,12 @@ async function resolve(
   }
 }
 
-export async function signedIn(deps: ConnectionDeps, request: Request): Promise<Principal> {
-  const principal = await principalOf(deps, request)
-  if (principal === null) {
-    throw new Error('the gate let an unauthenticated request reach an action')
-  }
-  return principal
-}
-
 export async function cancelScopeEndpoint(
   deps: ConnectionDeps,
   request: Request,
   seams: Seams = realSeams,
 ): Promise<Response> {
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   const params = new URL(request.url).searchParams
   let workflowId: string
   try {
@@ -284,7 +276,7 @@ export async function cancelEndpoint(
   request: Request,
   seams: Seams = realSeams,
 ): Promise<Response> {
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   const entry: AuditEntry = {
     actor: principal.username,
     actorId: principal.userId,

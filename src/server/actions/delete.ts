@@ -1,4 +1,4 @@
-import type { Principal } from '../auth/gate'
+import { type Principal, principalFor } from '../auth/gate'
 import { activeWriteTarget, type ConnectionDeps } from '../connections/endpoints'
 import { readDeleteScope, readExistingWorkflows } from '../dbos/read'
 import {
@@ -16,7 +16,6 @@ import {
   requestBody,
   scopeCap,
   scopeOf,
-  signedIn,
   validWorkflowId,
 } from './cancel'
 import { deleteThroughClient } from './client'
@@ -204,7 +203,7 @@ export async function deleteScopeEndpoint(
   request: Request,
   seams: DeleteSeams = realSeams,
 ): Promise<Response> {
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   const params = new URL(request.url).searchParams
   let workflowId: string
   try {
@@ -267,7 +266,7 @@ export async function deleteEndpoint(
   request: Request,
   seams: DeleteSeams = realSeams,
 ): Promise<Response> {
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   const entry: AuditEntry = {
     actor: principal.username,
     actorId: principal.userId,

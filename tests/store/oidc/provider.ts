@@ -2,9 +2,9 @@ import { createServer, request, type Server } from 'node:http'
 
 export const providerPort = 5557
 export const issuer = `http://127.0.0.1:${providerPort}/dex`
-export const clientId = 'dbos-ui-test'
+export const clientId = 'pharos-test'
 export const clientSecret = 'dex-test-client-secret'
-export const redirectUrl = 'http://dbos-ui.test/api/auth/oidc/callback'
+export const redirectUrl = 'http://pharos.test/api/auth/oidc/callback'
 export const userPassword = 'dex-test-password-1'
 export const idTokenLifetimeSeconds = 2
 export const clockToleranceSeconds = 5

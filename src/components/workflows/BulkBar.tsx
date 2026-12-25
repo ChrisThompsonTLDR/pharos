@@ -58,7 +58,7 @@ export function BulkBar({
       className={`mb-3 rounded-ui border border-line bg-surface p-3 text-[13px] ${selected ? '' : 'max-lg:hidden'}`}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <label className="flex min-h-[24px] items-center gap-2">
+        <label className="flex items-center gap-2 lg:min-h-[24px]">
           <input
             ref={loaded}
             type="checkbox"

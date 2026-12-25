@@ -30,7 +30,7 @@ describe('an audit entry never holds a secret', () => {
     expect(() =>
       assertAuditSafe({
         ...entry,
-        parameters: { note: 'postgres://dbosui_rw:hunter2@db:5432/app' },
+        parameters: { note: 'postgres://pharos_rw:hunter2@db:5432/app' },
       }),
     ).toThrow(/password/)
     expect(() =>

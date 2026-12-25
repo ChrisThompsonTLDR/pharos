@@ -10,6 +10,7 @@ import {
 } from '../../workflows/actions'
 import { announceDeletion } from '../../workflows/deletionNotice'
 import { invalidateRelated } from '../../workflows/relatedQueries'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass, plural } from './actionStyles'
 
 type Step =
@@ -73,9 +74,7 @@ export function DeleteConfirm({ workflowId, schemaVersion, csrfToken, onClose, o
   const titleId = useId()
   const warningId = useId()
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload re-reads the count on purpose
   useEffect(() => {

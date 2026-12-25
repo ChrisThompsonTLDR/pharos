@@ -17,12 +17,12 @@ services:
 configs:
   nginx_conf:
     content: |
-      upstream dbos_ui {
+      upstream pharos {
           server app:3000;
           keepalive 16;
       }
 
-      limit_req_zone $$binary_remote_addr zone=dbos_ui_sign_in:10m rate=10r/m;
+      limit_req_zone $$binary_remote_addr zone=pharos_sign_in:10m rate=10r/m;
 
       server {
           listen 80;
@@ -31,7 +31,7 @@ configs:
           limit_req_status 429;
 
           location / {
-              proxy_pass http://dbos_ui;
+              proxy_pass http://pharos;
               proxy_http_version 1.1;
               proxy_set_header Connection "";
               proxy_set_header Host $$http_host;
@@ -41,8 +41,8 @@ configs:
           }
 
           location ~ ^/api/auth/(login|oidc/login)$$ {
-              limit_req zone=dbos_ui_sign_in burst=5 nodelay;
-              proxy_pass http://dbos_ui;
+              limit_req zone=pharos_sign_in burst=5 nodelay;
+              proxy_pass http://pharos;
               proxy_http_version 1.1;
               proxy_set_header Connection "";
               proxy_set_header Host $$http_host;

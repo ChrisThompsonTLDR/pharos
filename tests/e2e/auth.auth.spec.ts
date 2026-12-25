@@ -117,7 +117,7 @@ test.describe('sign in', () => {
     await signIn(page, people.admin)
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
     const cookies = await page.context().cookies()
-    const session = cookies.find((c) => c.name === '__Host-dbos-ui-session')
+    const session = cookies.find((c) => c.name === '__Host-pharos-session')
     expect(session).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Lax' })
     expect(await page.evaluate(() => document.cookie)).toBe('')
   })

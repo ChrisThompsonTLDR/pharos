@@ -76,7 +76,7 @@ Executors keep writing to a fixture's live database, so a test that must prove a
 
 ## Where the expected grants come from
 
-The tests never restate the grants by hand. `tests/e2e/research/postgres-roles-grants.sql` is a verbatim copy of the SQL in the Postgres grants research (branch `research/postgres-roles`, commit `8536d40fe10f33a010f2e500a14d6994d7bdad1d`, `docs/research/postgres-versions-and-role-grants.md`, sections 2.4 and 3.3), and `tests/e2e/research/grants.ts` parses it. The store tests, the harness specs and `tests/store/research-grants.test.ts` take their expected tables and privileges from it, so a mistake in `src/server/dbos/grants.ts` cannot also pass the tests. Update the file only by copying a newer commit of the research. The store tests also need a second Postgres cluster (`PHAROS_TEST_OTHER_PG_URL`) and a Postgres 14 server (`PHAROS_TEST_OLD_PG_URL`); `scripts/run-store-tests.sh` starts both.
+The tests never restate the grants by hand. `tests/e2e/research/postgres-roles-grants.sql` is a copy of the SQL in the Postgres grants research (branch `research/postgres-roles`, commit `8536d40fe10f33a010f2e500a14d6994d7bdad1d`, `docs/research/postgres-versions-and-role-grants.md`, sections 2.4 and 3.3) with only the role names changed, and `tests/e2e/research/grants.ts` parses it. The store tests, the harness specs and `tests/store/research-grants.test.ts` take their expected tables and privileges from it, so a mistake in `src/server/dbos/grants.ts` cannot also pass the tests. Update the file only by copying a newer commit of the research. The store tests also need a second Postgres cluster (`PHAROS_TEST_OTHER_PG_URL`) and a Postgres 14 server (`PHAROS_TEST_OLD_PG_URL`); `scripts/run-store-tests.sh` starts both.
 
 ## Browser projects
 
@@ -93,8 +93,8 @@ name on the Docker network.
 
 ## Roles
 
-Roles are created by `tests/harness/roles.ts`: `dbosui_ro` (read only), `dbosui_rw`
-(write) and `dbosui_store` (the UI's own store). `roles.harness.spec.ts` proves the
+Roles are created by `tests/harness/roles.ts`: `pharos_ro` (read only), `pharos_rw`
+(write) and `pharos_store` (the UI's own store). `roles.harness.spec.ts` proves the
 harness connects as these and not as a superuser. Once sign-in exists, a test logs in as
 each role through the UI environment built in `tests/harness/ui-env.ts`.
 

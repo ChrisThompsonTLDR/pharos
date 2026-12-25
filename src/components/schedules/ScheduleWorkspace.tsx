@@ -5,6 +5,7 @@ import type { ScheduleListResponse } from '../../schedules/client'
 import type { Finished } from '../../schedules/outcome'
 import { createAvailability } from '../../server/actions/scheduleRules'
 import type { Role } from '../../server/auth/policy'
+import { tapLink } from '../responsive/touch'
 import { Untrusted } from '../Untrusted'
 import { buttonClass } from '../workflows/actionStyles'
 import { searchForNewWorkflow } from '../workflows/ForkedNotice'
@@ -115,7 +116,7 @@ export function ScheduleWorkspace({ schedules, role, schemaVersion, csrfToken, e
                 to="/workflows"
                 search={(previous) => searchForNewWorkflow(previous, finished.workflowId as string)}
                 data-trigger-link
-                className="break-all font-mono text-accent underline"
+                className={`break-all font-mono text-accent underline ${tapLink}`}
               >
                 <Untrusted text={finished.workflowId} />
               </Link>

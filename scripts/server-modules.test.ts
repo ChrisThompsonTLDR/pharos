@@ -8,7 +8,7 @@ const root = join(import.meta.dirname, '..')
 const biome = join(root, 'node_modules', '.bin', 'biome')
 
 function lint(filePath: string, source: string) {
-  const dir = mkdtempSync(join(tmpdir(), 'dbos-ui-biome-'))
+  const dir = mkdtempSync(join(tmpdir(), 'pharos-biome-'))
   copyFileSync(join(root, 'biome.json'), join(dir, 'biome.json'))
   mkdirSync(dirname(join(dir, filePath)), { recursive: true })
   writeFileSync(join(dir, filePath), source)

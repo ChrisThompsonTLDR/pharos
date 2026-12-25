@@ -1,5 +1,5 @@
 import { waitingPhrase } from '../../queues/format'
-import type { Principal } from '../auth/gate'
+import { type Principal, principalFor } from '../auth/gate'
 import { activeWriteTarget, type ConnectionDeps } from '../connections/endpoints'
 import { hasControlCharacter } from '../controlCharacters'
 import {
@@ -16,7 +16,7 @@ import {
   recordOutcome,
 } from './audit'
 import { actionsSupported, actionsUnsupportedMessage } from './availability'
-import { BadRequest, failureResponse, json, requestBody, signedIn } from './cancel'
+import { BadRequest, failureResponse, json, requestBody } from './cancel'
 import {
   type ClientSettings,
   type DeleteQueueRequest,
@@ -361,7 +361,7 @@ export async function deleteQueueScopeEndpoint(
   request: Request,
   seams: DeleteQueueSeams = deleteSeams,
 ): Promise<Response> {
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   let name: string
   try {
     name = storedQueueName(new URL(request.url).searchParams.get('name'))
@@ -383,7 +383,7 @@ export async function deleteQueueEndpoint(
   request: Request,
   seams: DeleteQueueSeams = deleteSeams,
 ): Promise<Response> {
-  const principal = await signedIn(deps, request)
+  const principal = await principalFor(deps, request)
   const entry: AuditEntry = {
     actor: principal.username,
     actorId: principal.userId,

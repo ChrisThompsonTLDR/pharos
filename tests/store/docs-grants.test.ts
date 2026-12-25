@@ -49,8 +49,8 @@ type Names = { read: string; write: string; password: string }
 function names(): Names {
   const suffix = randomBytes(5).toString('hex')
   return {
-    read: `dbosui_ro_${suffix}`,
-    write: `dbosui_rw_${suffix}`,
+    read: `pharos_ro_${suffix}`,
+    write: `pharos_rw_${suffix}`,
     password: `pw-${randomBytes(9).toString('hex')}`,
   }
 }
@@ -60,8 +60,8 @@ function localized(sql: string, used: Names, database: string, version: number):
     .filter((statement) => version >= 131 || !statement.includes('dbos.external_objects'))
     .map((statement) =>
       statement
-        .replaceAll('dbosui_ro', used.read)
-        .replaceAll('dbosui_rw', used.write)
+        .replaceAll('pharos_ro', used.read)
+        .replaceAll('pharos_rw', used.write)
         .replaceAll('<secret>', used.password)
         .replaceAll('<database>', database),
     )
@@ -163,7 +163,7 @@ describe('the SQL of docs/database-roles.md, applied to a fresh database', () =>
     const role = roleOf(db, used.read, used.password)
     await apply(db, [
       ...localized(readBlock, used, db.name, 132),
-      ...localized(connectBlock.replace(', dbosui_rw', ''), used, db.name, 132),
+      ...localized(connectBlock.replace(', pharos_rw', ''), used, db.name, 132),
     ])
     const report = await checkConnection({ readUrl: null, writeUrl: role.url })
     expect(report.ok).toBe(false)
@@ -172,25 +172,38 @@ describe('the SQL of docs/database-roles.md, applied to a fresh database', () =>
 })
 
 describe('the DDL of docs/index-recipes.md, applied to a fresh database', () => {
-  it('is recognized as the documentation says: name, executor, version and user, not status or queue', async () => {
-    const db = await database(132, true)
-    await apply(db, statements(recipeBlock))
-    const used = names()
-    const read = roleOf(db, used.read, used.password)
-    await apply(db, [
-      ...localized(readBlock, used, db.name, 132),
-      ...localized(connectBlock.replace(', dbosui_rw', ''), used, db.name, 132),
-    ])
+  it.each([
+    ['the documented names', 'pharos_ws_'],
+    ['the names of earlier releases', 'dbosui_ws_'],
+  ])(
+    'is recognized with %s: name, executor, version and user, not status or queue',
+    async (_names, prefix) => {
+      const db = await database(132, true)
+      await apply(db, statements(recipeBlock.replaceAll('pharos_ws_', prefix)))
+      const built = await db.admin((client) =>
+        client.query<{ indexname: string }>(
+          "SELECT indexname FROM pg_indexes WHERE schemaname = 'dbos' AND starts_with(indexname, $1)",
+          [prefix],
+        ),
+      )
+      expect(built.rows).toHaveLength(6)
+      const used = names()
+      const read = roleOf(db, used.read, used.password)
+      await apply(db, [
+        ...localized(readBlock, used, db.name, 132),
+        ...localized(connectBlock.replace(', pharos_rw', ''), used, db.name, 132),
+      ])
 
-    const found = await readIndexCoverage(read.url, { statementTimeoutMs: 10_000, poolSize: 2 })
-    expect(found.coverage).toEqual({
-      name: 'full',
-      applicationVersion: 'full',
-      executor: 'full',
-      user: 'set-values',
-    })
-    expect(found.prefix).toEqual({ name: false, id: false })
-  })
+      const found = await readIndexCoverage(read.url, { statementTimeoutMs: 10_000, poolSize: 2 })
+      expect(found.coverage).toEqual({
+        name: 'full',
+        applicationVersion: 'full',
+        executor: 'full',
+        user: 'set-values',
+      })
+      expect(found.prefix).toEqual({ name: false, id: false })
+    },
+  )
 
   it('lifts nothing from the status and queue recipes alone', async () => {
     const db = await database(132, true)
@@ -204,7 +217,7 @@ describe('the DDL of docs/index-recipes.md, applied to a fresh database', () => 
     const read = roleOf(db, used.read, used.password)
     await apply(db, [
       ...localized(readBlock, used, db.name, 132),
-      ...localized(connectBlock.replace(', dbosui_rw', ''), used, db.name, 132),
+      ...localized(connectBlock.replace(', pharos_rw', ''), used, db.name, 132),
     ])
     const found = await readIndexCoverage(read.url, { statementTimeoutMs: 10_000, poolSize: 2 })
     expect(Object.values(found.coverage)).toEqual(['none', 'none', 'none', 'none'])
@@ -217,7 +230,7 @@ describe('the DDL of docs/index-recipes.md, applied to a fresh database', () => 
     const read = roleOf(db, used.read, used.password)
     await apply(db, [
       ...localized(readBlock, used, db.name, 132),
-      ...localized(connectBlock.replace(', dbosui_rw', ''), used, db.name, 132),
+      ...localized(connectBlock.replace(', pharos_rw', ''), used, db.name, 132),
     ])
     const found = await readIndexCoverage(read.url, { statementTimeoutMs: 10_000, poolSize: 2 })
     expect(found.prefix).toEqual({ name: true, id: true })

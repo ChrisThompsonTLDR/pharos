@@ -12,6 +12,7 @@ import {
   typedCountLabel,
   typedCountOf,
 } from '../../workflows/bulkActions'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass, plural } from './actionStyles'
 
 type Step =
@@ -55,9 +56,7 @@ export function BulkConfirm({
   const verb = verbs[action]
   const Icon = icons[action]
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   useEffect(() => {
     const controller = new AbortController()

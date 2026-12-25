@@ -45,3 +45,23 @@ describe('the 1,000 workflow frame budget test', () => {
     expect(spec).not.toMatch(/test\.(skip|fixme|fail)\(/)
   })
 })
+
+describe('the 1,000 audit entry frame budget test', () => {
+  const spec = read('tests', 'e2e', 'audit-log.auth.spec.ts')
+
+  it('keeps the product budget at 250 ms for every attempt', () => {
+    expect(spec).toMatch(/const budgetMs = 250\b/)
+    expect(spec).toContain('expectPhasesWithinBudget(page, budgetMs)')
+  })
+
+  it('gives a loaded runner three attempts, and only the load test', () => {
+    expect(spec.match(/retries: loadedRunnerRetries/g)).toHaveLength(1)
+    expect(spec).toMatch(
+      /'1,000 loaded audit entries', \(\) => \{\n\s+test\.describe\.configure\(\{ retries: loadedRunnerRetries \}\)/,
+    )
+  })
+
+  it('does not skip a test', () => {
+    expect(spec).not.toMatch(/test\.(skip|fixme|fail)\(/)
+  })
+})

@@ -11,7 +11,7 @@ import { runUntilExit, startServer } from './server'
 const adminPassword = 'first-admin-password-1'
 const viewerPassword = 'viewer-password-123'
 const operatorPassword = 'operator-password-123'
-const cookieName = '__Host-dbos-ui-session'
+const cookieName = '__Host-pharos-session'
 
 let database: TestDatabase
 const stoppers: Array<() => Promise<void>> = []
@@ -120,7 +120,7 @@ function post(baseUrl: string, path: string, who: Signed, withToken = true) {
 }
 
 function secretFile(content: string) {
-  const file = join(mkdtempSync(join(tmpdir(), 'dbos-ui-admin-')), 'secret')
+  const file = join(mkdtempSync(join(tmpdir(), 'pharos-admin-')), 'secret')
   writeFileSync(file, content)
   return file
 }

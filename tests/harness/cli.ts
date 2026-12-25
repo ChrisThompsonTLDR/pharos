@@ -101,6 +101,8 @@ switch (command) {
     break
   case 'e2e': {
     const set = specSetFromEnv(process.env)
+    // A rerun has the run id of the attempt before it, whose containers are left when its machine stopped.
+    down(runId)
     try {
       await seedFixtures(selectedFixtures(ids), false)
       await up(selectedFixtures(ids), uiImage(runId))

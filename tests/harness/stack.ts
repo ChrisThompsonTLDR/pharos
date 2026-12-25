@@ -23,9 +23,9 @@ import { noAuthUiEnv, uiEnv } from './ui-env.ts'
 export { runIdFromEnv }
 
 const names = (runId: string) => ({
-  network: `dbos-ui-e2e-${runId}`,
-  postgres: `dbos-ui-e2e-${runId}-pg`,
-  label: `dbos-ui-e2e.run=${runId}`,
+  network: `pharos-e2e-${runId}`,
+  postgres: `pharos-e2e-${runId}-pg`,
+  label: `pharos-e2e.run=${runId}`,
 })
 
 export function stackFile(runId: string): string {
@@ -118,7 +118,7 @@ export async function up(specs: FixtureSpec[], uiImage: string): Promise<StackHa
   const fixtures: FixtureHandle[] = []
   for (const spec of specs) {
     const database = `dbos_${spec.id}`
-    const store = `dbos_ui_${spec.id}`
+    const store = `pharos_${spec.id}`
     psql(n.postgres, 'postgres', `CREATE DATABASE "${database}" OWNER ${roles.app}`)
     psql(n.postgres, 'postgres', `CREATE DATABASE "${store}" OWNER ${roles.store}`)
     docker(
@@ -269,20 +269,19 @@ export async function up(specs: FixtureSpec[], uiImage: string): Promise<StackHa
 }
 
 export function runnerName(runId: string): string {
-  return `dbos-ui-e2e-${runId}-runner`
+  return `pharos-e2e-${runId}-runner`
 }
 
 export function down(runId: string): void {
   const n = names(runId)
-  const build = fixtureBuildRun(runId)
-  for (const label of [n.label, names(build).label]) {
+  const labels = [n.label, names(fixtureBuildRun(runId)).label]
+  for (const label of labels) {
     const ids = docker(['ps', '-aq', '--filter', `label=${label}`])
       .split('\n')
       .filter(Boolean)
     if (ids.length > 0) docker(['rm', '-f', '-v', ...ids])
   }
   docker(['rm', '-f', '-v', runnerName(runId)])
-  for (const network of [n.network, `dbos-ui-${build}`]) dockerResult(['network', 'rm', network])
   const images = runImageFilters(runId).flatMap((reference) =>
     docker(['image', 'ls', '-q', '--filter', `reference=${reference}`])
       .split('\n')
@@ -290,5 +289,18 @@ export function down(runId: string): void {
   )
   if (images.length > 0) docker(['rmi', ...new Set(images)])
   rmSync(stackFile(runId), { force: true })
+  for (const label of labels) {
+    const networks = docker([
+      'network',
+      'ls',
+      '--format',
+      '{{.Name}}',
+      '--filter',
+      `label=${label}`,
+    ])
+      .split('\n')
+      .filter(Boolean)
+    if (networks.length > 0) docker(['network', 'rm', ...networks])
+  }
   log(`removed the containers, network and images of run ${runId}`)
 }

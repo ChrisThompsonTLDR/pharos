@@ -74,7 +74,7 @@ const login = await request(
 expect('admin sign-in answered 200', login.status === 200, `${login.status} ${login.text}`)
 const sessionCookie = login.cookies
   .map((cookie) => cookie.split(';')[0])
-  .find((cookie) => cookie.startsWith('__Host-dbos-ui-session='))
+  .find((cookie) => cookie.startsWith('__Host-pharos-session='))
 expect('session cookie issued', sessionCookie !== undefined, 'no session cookie')
 
 const session = await request('GET', '/api/auth/session', { ...host, cookie: sessionCookie })

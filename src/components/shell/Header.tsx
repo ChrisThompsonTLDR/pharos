@@ -1,5 +1,5 @@
 import { ChevronDown, Database, KeyRound, LogOut, Menu, RefreshCw, User, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BrandMark } from './BrandMark'
 import type { Role } from './tabs'
 
@@ -34,7 +34,7 @@ export type HeaderProps = {
 
 const chip =
   'inline-flex max-w-full items-center gap-[4px] whitespace-nowrap rounded-full border border-line bg-surface-2 px-[8px] py-[1px] text-[12px]'
-const tap = 'max-sm:min-h-[44px]'
+const tap = 'max-lg:min-h-[44px]'
 const input = `rounded-ui border border-control bg-surface px-[8px] py-[4px] text-ink ${tap}`
 
 function toLocalInput(ms: number): string {
@@ -49,6 +49,18 @@ function CustomRangeInputs({
   onChange: (range: CustomRange) => void
 }) {
   const [problem, setProblem] = useState<string | null>(null)
+  const start = useRef<HTMLInputElement>(null)
+  const end = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    for (const [input, ms] of [
+      [start.current, range.fromMs],
+      [end.current, range.toMs],
+    ] as const) {
+      if (input !== null && input.value !== toLocalInput(ms)) {
+        input.value = toLocalInput(ms)
+      }
+    }
+  }, [range.fromMs, range.toMs])
   function change(form: HTMLElement | null) {
     const read = (name: string) =>
       new Date((form?.querySelector(`[name="${name}"]`) as HTMLInputElement | null)?.value ?? '')
@@ -70,7 +82,7 @@ function CustomRangeInputs({
     >
       <legend className="sr-only">Custom time range</legend>
       <input
-        key={`from-${range.fromMs}`}
+        ref={start}
         type="datetime-local"
         name="range-from"
         aria-label="Range start"
@@ -79,7 +91,7 @@ function CustomRangeInputs({
       />
       <span aria-hidden="true">to</span>
       <input
-        key={`to-${range.toMs}`}
+        ref={end}
         type="datetime-local"
         name="range-to"
         aria-label="Range end"
@@ -98,7 +110,7 @@ function CustomRangeInputs({
 export function Header(props: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   return (
-    <header className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-[6px] max-sm:py-[4px] lg:h-12 lg:flex-nowrap lg:py-0">
+    <header className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-[6px] max-lg:py-[3px] lg:h-12 lg:flex-nowrap lg:py-0">
       <div className="flex items-center gap-2 whitespace-nowrap font-semibold">
         <BrandMark size={24} /> <span>Pharos</span>
       </div>
@@ -106,7 +118,7 @@ export function Header(props: HeaderProps) {
         <Database aria-hidden="true" size={12} />
         <span className="sr-only">Connection</span>
         <select
-          className="max-w-32 appearance-none truncate sm:max-w-48 bg-transparent leading-normal"
+          className="max-w-32 max-lg:min-w-[44px] appearance-none truncate sm:max-w-48 bg-transparent leading-normal"
           value={props.connection}
           disabled={props.connections.length === 0}
           onChange={(event) => props.onConnectionChange(event.target.value)}

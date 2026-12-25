@@ -10,6 +10,7 @@ import {
 import { filterLabels, valueLabel, type WorkflowFilters } from '../../server/dbos/filters'
 import type { WorkflowSearch } from '../../server/dbos/listOrder'
 import type { WorkflowListError } from '../../workflows/client'
+import { tapLink } from '../responsive/touch'
 import { clearButton, filterChips } from './FilterNotices'
 
 const action =
@@ -90,7 +91,7 @@ export function ListNoConnection({
             {linkToManage && (
               <>
                 {' '}
-                <a href="/connections" className="text-accent underline">
+                <a href="/connections" className={`text-accent underline ${tapLink}`}>
                   Manage connections
                 </a>
               </>

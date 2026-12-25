@@ -14,6 +14,7 @@ import {
   postEnqueue,
 } from '../../workflows/actions'
 import { newRequestId } from '../../workflows/requestId'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass } from './actionStyles'
 
 type Props = {
@@ -76,9 +77,7 @@ export function EnqueueForm({
   const busy = status.step === 'submitting'
   const ready = workflowName !== '' && queueName !== '' && problem === null
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   useEffect(() => {
     const controller = new AbortController()

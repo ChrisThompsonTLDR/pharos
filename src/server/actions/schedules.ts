@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { findEarlierAttempt } from '../audit/log'
+import { principalFor } from '../auth/gate'
 import {
   type ActiveReadTarget,
   activeReadTarget,
@@ -13,7 +14,7 @@ import {
   type ScheduleSummary,
 } from '../dbos/read'
 import type { AuditParameterValue } from './audit'
-import { BadRequest, failureResponse, json, signedIn } from './cancel'
+import { BadRequest, failureResponse, json } from './cancel'
 import {
   type BackfillRequest,
   backfillScheduleThroughClient,
@@ -716,7 +717,7 @@ export async function scheduleContextEndpoint(
   request: Request,
   seams: ScheduleSeams = realSeams,
 ): Promise<Response> {
-  await signedIn(deps, request)
+  await principalFor(deps, request)
   const target = await seams.readTarget(deps, request)
   if (target.state === 'none') {
     return failureResponse(failure(409, 'no_active_connection', 'no DBOS connection is active'))

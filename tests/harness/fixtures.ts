@@ -101,7 +101,7 @@ async function runStage(
       '--network',
       network,
       '--label',
-      `dbos-ui-e2e.run=${label}`,
+      `pharos-e2e.run=${label}`,
       '--memory',
       '768m',
       '--memory-swap',
@@ -155,16 +155,16 @@ export async function seedFixtures(specs: FixtureSpec[], force: boolean): Promis
   }
   await buildImages(todo)
   const run = fixtureBuildRun(runIdFromEnv())
-  const network = `dbos-ui-${run}`
+  const network = `pharos-${run}`
   const container = `${run}-pg`
   const appPassword = randomSecret()
-  docker(['network', 'create', '--label', `dbos-ui-e2e.run=${run}`, network])
+  docker(['network', 'create', '--label', `pharos-e2e.run=${run}`, network])
   try {
     await startPostgres({
       name: container,
       network,
       image: postgresImage(),
-      runLabel: `dbos-ui-e2e.run=${run}`,
+      runLabel: `pharos-e2e.run=${run}`,
       superuserPassword: randomSecret(),
     })
     mkdirSync(fixtureCacheDir(), { recursive: true })
@@ -211,7 +211,7 @@ export async function seedFixtures(specs: FixtureSpec[], force: boolean): Promis
       }),
     )
   } finally {
-    const ids = docker(['ps', '-aq', '--filter', `label=dbos-ui-e2e.run=${run}`])
+    const ids = docker(['ps', '-aq', '--filter', `label=pharos-e2e.run=${run}`])
       .split('\n')
       .filter(Boolean)
     if (ids.length > 0) docker(['rm', '-f', '-v', ...ids])

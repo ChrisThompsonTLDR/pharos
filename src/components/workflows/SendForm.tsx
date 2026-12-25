@@ -1,8 +1,9 @@
 import { CircleAlert, LoaderCircle, SendHorizontal } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { PortableJsonError, parsePortableMessage } from '../../server/actions/portable'
 import { postSend, type SendOutcome } from '../../workflows/actions'
 import { newRequestId } from '../../workflows/requestId'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass } from './actionStyles'
 
 type Props = {
@@ -47,9 +48,7 @@ export function SendForm({ csrfToken, connectionId, onClose, onDone }: Props) {
   const busy = status.step === 'submitting'
   const ready = destinationText !== '' && messageText.trim() !== '' && problem === null
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   function typed(set: (value: string) => void) {
     return (event: { target: { value: string } }) => {

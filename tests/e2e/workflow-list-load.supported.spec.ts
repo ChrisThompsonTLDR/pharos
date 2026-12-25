@@ -15,6 +15,7 @@ const clone = `wfl_${tag}`
 const connectionName = `workflow-load-${tag}`
 const total = 1000
 const budgetMs = 250
+const eventsWorkflow = `wfload-${tag}-00001`
 
 // Same rule as the schedule list: the failing frames on a loaded runner are other scripts (document.onclick, MessagePort.onmessage), so a stall counts only if it repeats on all three attempts (#232).
 test.describe.configure({ retries: loadedRunnerRetries })
@@ -52,6 +53,14 @@ test.beforeAll(async () => {
               'load-app', 'load-exec', $1::bigint - n * 1000, $1::bigint - n * 1000
          from generate_series(1, ${total}) as n`,
       [now],
+    ),
+  )
+  await withClient(adminFor(clone), (c) =>
+    c.query(
+      `insert into dbos.workflow_events (workflow_uuid, key, value, serialization)
+       select $1, 'load-' || lpad(n::text, 5, '0'), '{"json":{"progress":' || n || '}}', 'js_superjson'
+         from generate_series(1, ${total}) as n`,
+      [eventsWorkflow],
     ),
   )
   const uiBase = fixture.uiUrl.replace(/\.localhost(?=:)/, '')
@@ -101,5 +110,32 @@ test('mounting, loading and leaving 1,000 loaded workflow cards never blocks the
   await expect(page).toHaveURL(/\/queues/)
   await page.waitForTimeout(1_000)
   await phase('idle')
+  await expectPhasesWithinBudget(page, budgetMs)
+})
+
+test('mounting, loading and leaving 1,000 loaded workflow events never blocks the page for 250 ms', async ({
+  page,
+}) => {
+  const rowSelector = '[data-communication-item="event"]'
+  await installProbeOnLoad(page, { phase: 'sign-in', rowSelector })
+  await signIn(page)
+  await enterPhase(page, 'loading 1,000 events')
+  await page.goto(`/workflows?range=24h&workflow=${eventsWorkflow}`)
+  await page.getByRole('tab', { name: 'Events and streams' }).click()
+  const events = page.locator(rowSelector)
+  for (let mounted = 200; mounted < total; mounted += 200) {
+    await expect(events).toHaveCount(mounted, { timeout: 60_000 })
+    await page.locator('[data-communication-more="events"]').click()
+  }
+  await expect(events).toHaveCount(total, { timeout: 60_000 })
+  await enterPhase(page, 'leaving the screen')
+  await page
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('link', { name: 'Queues' })
+    .click()
+  await expect(events).toHaveCount(0)
+  await expect(page).toHaveURL(/\/queues/)
+  await page.waitForTimeout(1_000)
+  await enterPhase(page, 'idle')
   await expectPhasesWithinBudget(page, budgetMs)
 })

@@ -36,6 +36,8 @@ case "$call" in
         for table in operation_outputs queues dbos_migrations; do echo "$table"; done ;;
     esac ;;
   inspect*) echo running ;;
+  "network ls "*run=fxbuild-*) echo "pharos-\${call##*run=}" ;;
+  "network ls "*run=*) echo "pharos-e2e-\${call##*run=}" ;;
   *E2E_DELIBERATE_FAILURE*) echo > "$FAKE/deliberate" ;;
   logs*) echo 'serving 1' ;;
   wait*) if [ -e "$FAKE/deliberate" ]; then echo 1; else echo 0; fi ;;
@@ -127,7 +129,7 @@ describe.concurrent("this repository's own list", () => {
 
   const e2e = (...names: string[]) => names.map((name) => `tests/e2e/${name}.spec.ts`).sort()
   const ALWAYS = ['fixtures.harness', 'home.ui', 'postgres-version.harness', 'roles.harness']
-  const EVERY_SCREEN = ['accessibility.supported', 'narrow-widths.supported']
+  const EVERY_SCREEN = ['accessibility.supported', 'keyboard.supported', 'narrow-widths.supported']
 
   type Choice = [changed: string, suite: string, chosen: string[], left: string[]]
   test.each<Choice>(
@@ -271,7 +273,7 @@ describe.concurrent("this repository's own list", () => {
     ])
     expect(made('npm run build')).toHaveLength(2)
 
-    const started = made('run -d --name dbos-ui-store-pg')
+    const started = made('run -d --name pharos-store-pg')
     expect(started).toHaveLength(6)
     expect(started.filter((call) => call.includes(' postgres:19.0-alpine@sha256:'))).toHaveLength(4)
     expect(started.filter((call) => call.includes(' postgres:14.25-alpine@sha256:'))).toHaveLength(
@@ -293,7 +295,7 @@ describe.concurrent("this repository's own list", () => {
     const runs = calls()('npx playwright test')
     expect(runs).toHaveLength(2)
     expect(runs[0]).toMatch(/ npx playwright test \/e2e\/queues\\\.supported\\\.spec\\\.ts\$$/)
-    expect(runs[0]).toMatch(/--name dbos-ui-e2e-test\d+-runner /)
+    expect(runs[0]).toMatch(/--name pharos-e2e-test\d+-runner /)
     expect(runs[1]).toContain('E2E_DELIBERATE_FAILURE=1')
   })
 
@@ -302,25 +304,25 @@ describe.concurrent("this repository's own list", () => {
       'store',
       'tests/store/users.test.ts',
       'npx vitest run',
-      /^rm -f -v dbos-ui-store-node-(\d+) .*dbos-ui-store-pg-\1 /m,
+      /^rm -f -v pharos-store-node-(\d+) .*pharos-store-pg-\1 /m,
     ],
     [
       'shell-browser',
       'tests/shell/shell.browser.ts',
       'npx playwright test',
-      /^rm -f dbos-ui-shell-run-(\d+) dbos-ui-shell-pg-\1$/m,
+      /^rm -f pharos-shell-run-(\d+) pharos-shell-pg-\1$/m,
     ],
     [
       'e2e',
       'tests/e2e/queues.supported.spec.ts',
       'logs -f',
-      /^ps -aq --filter label=dbos-ui-e2e.run=test\d+$/m,
+      /^ps -aq --filter label=pharos-e2e.run=test\d+$/m,
     ],
     [
       'e2e',
       'tests/e2e/queues.supported.spec.ts',
       'seed-crash-start',
-      /^ps -aq --filter label=dbos-ui-e2e\.run=fxbuild-test(\d+)$[\s\S]*^network rm dbos-ui-fxbuild-test\1$/m,
+      /^ps -aq --filter label=pharos-e2e\.run=fxbuild-test(\d+)$[\s\S]*^network rm pharos-fxbuild-test\1$/m,
     ],
   ])(
     'a stop of the suite %s (%s) during "%s" removes its containers',
@@ -343,16 +345,16 @@ describe.concurrent("this repository's own list", () => {
       'tests/e2e/queues.supported.spec.ts',
       'seed-crash-start',
       [
-        /^ps -aq --filter label=dbos-ui-e2e\.run=fxbuild-test(\d+)$[\s\S]*^network rm dbos-ui-fxbuild-test\1$/m,
-        /^network rm dbos-ui-e2e-test\d+$/m,
-        /^image ls -q --filter reference=dbos-ui-fx-py:\*-test\d+$/m,
+        /^ps -aq --filter label=pharos-e2e\.run=fxbuild-test(\d+)$[\s\S]*^network rm pharos-fxbuild-test\1$/m,
+        /^network rm pharos-e2e-test\d+$/m,
+        /^image ls -q --filter reference=pharos-fx-py:\*-test\d+$/m,
       ],
     ],
     [
       'store',
       'tests/store/users.test.ts',
       'npx vitest run',
-      [/^network rm dbos-ui-store-net-\d+$/m],
+      [/^network rm pharos-store-net-\d+$/m],
     ],
   ])(
     'a closed output of the suite %s stops its run as a signal does, and removes what the run made',
@@ -390,7 +392,7 @@ describe.concurrent("this repository's own list", () => {
       env: { ...env, STORE_PG_IMAGE: own, STORE_PG_MAJOR: '15' },
     })
     expect(code).toBe(0)
-    const started = calls()(`run -d --name dbos-ui-store-pg-`)
+    const started = calls()(`run -d --name pharos-store-pg-`)
     expect(started.filter((call) => call.includes(` ${own} `)).length).toBeGreaterThan(0)
     expect(calls()('')).toEqual([])
   })

@@ -1,4 +1,5 @@
 import { Ban, CircleCheck, CircleX, Hourglass, type LucideIcon, SkipForward } from 'lucide-react'
+import { memo } from 'react'
 import type { AuditLogEntry } from '../../audit/client'
 import { useReleaseOnLeave } from '../../workflows/releaseOnLeave'
 import { ScrollBox } from '../overview/ScrollBox'
@@ -65,6 +66,82 @@ function Targets({ entry }: { entry: AuditLogEntry }) {
   )
 }
 
+// Releasing the table on leave re-renders it once per frame, so a row whose entry did not change must be skipped.
+export const AuditRow = memo(function AuditRow({
+  entry,
+  onShowDetails,
+}: {
+  entry: AuditLogEntry
+  onShowDetails: (parentId: string) => void
+}) {
+  return (
+    <tr data-entry-id={entry.id} className="border-b border-line align-top">
+      <td className="whitespace-nowrap px-3 py-2">
+        <time dateTime={entry.occurredAt}>{formatAuditTime(entry.occurredAt)}</time>
+      </td>
+      <td className="px-3 py-2">
+        <span data-actor>
+          <Untrusted text={entry.actor} />
+        </span>
+        <span className="block text-[12px] text-muted">
+          {entry.actorId !== null
+            ? `${entry.actorRole}, user ${entry.actorId}`
+            : entry.actor === 'anonymous'
+              ? `${entry.actorRole}, no sign-in, no user id`
+              : `${entry.actorRole}, written before user ids were recorded`}
+        </span>
+      </td>
+      <td className="px-3 py-2">
+        <span className="font-mono">{entry.action}</span>
+        {describeChange(entry) !== null && (
+          <span data-change className="block text-[12px] text-muted">
+            {describeChange(entry)}
+          </span>
+        )}
+      </td>
+      <td className="px-3 py-2">
+        <Targets entry={entry} />
+      </td>
+      <td className="px-3 py-2">
+        {entry.connectionName === null ? (
+          <span className="text-muted">None</span>
+        ) : (
+          <Untrusted text={entry.connectionName} />
+        )}
+      </td>
+      <td className="px-3 py-2">
+        <OutcomeBadge outcome={entry.outcome} />
+        {entry.message !== null && (
+          <span className="block text-[12px] text-muted">
+            <Untrusted text={entry.message} />
+          </span>
+        )}
+      </td>
+      <td className="px-3 py-2">
+        <span className="font-mono">{`#${entry.id}`}</span>
+        {entry.detailCount > 0 && (
+          <button
+            type="button"
+            className="block text-accent underline"
+            onClick={() => onShowDetails(entry.id)}
+          >
+            {`Show its ${entry.detailCount} detail ${entry.detailCount === 1 ? 'entry' : 'entries'}`}
+          </button>
+        )}
+        {entry.parentId !== null && (
+          <button
+            type="button"
+            className="block text-accent underline"
+            onClick={() => onShowDetails(entry.parentId as string)}
+          >
+            {`Part of summary #${entry.parentId}`}
+          </button>
+        )}
+      </td>
+    </tr>
+  )
+})
+
 export function AuditTable({
   entries,
   onShowDetails,
@@ -90,74 +167,7 @@ export function AuditTable({
           </thead>
           <tbody>
             {entries.slice(0, mounted).map((entry) => (
-              <tr
-                key={entry.id}
-                data-entry-id={entry.id}
-                className="border-b border-line align-top"
-              >
-                <td className="whitespace-nowrap px-3 py-2">
-                  <time dateTime={entry.occurredAt}>{formatAuditTime(entry.occurredAt)}</time>
-                </td>
-                <td className="px-3 py-2">
-                  <span data-actor>
-                    <Untrusted text={entry.actor} />
-                  </span>
-                  <span className="block text-[12px] text-muted">
-                    {entry.actorId !== null
-                      ? `${entry.actorRole}, user ${entry.actorId}`
-                      : entry.actor === 'anonymous'
-                        ? `${entry.actorRole}, no sign-in, no user id`
-                        : `${entry.actorRole}, written before user ids were recorded`}
-                  </span>
-                </td>
-                <td className="px-3 py-2">
-                  <span className="font-mono">{entry.action}</span>
-                  {describeChange(entry) !== null && (
-                    <span data-change className="block text-[12px] text-muted">
-                      {describeChange(entry)}
-                    </span>
-                  )}
-                </td>
-                <td className="px-3 py-2">
-                  <Targets entry={entry} />
-                </td>
-                <td className="px-3 py-2">
-                  {entry.connectionName === null ? (
-                    <span className="text-muted">None</span>
-                  ) : (
-                    <Untrusted text={entry.connectionName} />
-                  )}
-                </td>
-                <td className="px-3 py-2">
-                  <OutcomeBadge outcome={entry.outcome} />
-                  {entry.message !== null && (
-                    <span className="block text-[12px] text-muted">
-                      <Untrusted text={entry.message} />
-                    </span>
-                  )}
-                </td>
-                <td className="px-3 py-2">
-                  <span className="font-mono">{`#${entry.id}`}</span>
-                  {entry.detailCount > 0 && (
-                    <button
-                      type="button"
-                      className="block text-accent underline"
-                      onClick={() => onShowDetails(entry.id)}
-                    >
-                      {`Show its ${entry.detailCount} detail ${entry.detailCount === 1 ? 'entry' : 'entries'}`}
-                    </button>
-                  )}
-                  {entry.parentId !== null && (
-                    <button
-                      type="button"
-                      className="block text-accent underline"
-                      onClick={() => onShowDetails(entry.parentId as string)}
-                    >
-                      {`Part of summary #${entry.parentId}`}
-                    </button>
-                  )}
-                </td>
-              </tr>
+              <AuditRow key={entry.id} entry={entry} onShowDetails={onShowDetails} />
             ))}
           </tbody>
         </table>

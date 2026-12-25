@@ -27,7 +27,7 @@ The steps below are run by `scripts/verify-upgrade.sh` before a release: it star
 
 1. Read the [release notes](https://github.com/christhompsontldr/pharos/releases) of every release between yours and the target, in particular the breaking changes and upgrade steps.
 2. Back up the store (`pg_dump`, see [Backups of the app's own store](operations.md#backups-of-the-apps-own-store)) and keep `PHAROS_ENCRYPTION_KEY` unchanged.
-3. Fetch the compose files of the target release, and set `PHAROS_IMAGE` to the image of the target release, `ghcr.io/christhompsontldr/pharos:<version>` (see [Running a release without a build](operations.md#running-a-release-without-a-build)).
+3. Fetch the compose files of the target release (from a version whose example used other names, first see [Keeping the data of the old compose example](operations.md#keeping-the-data-of-the-old-compose-example)), and set `PHAROS_IMAGE` to the image of the target release, `ghcr.io/christhompsontldr/pharos:<version>` (see [Running a release without a build](operations.md#running-a-release-without-a-build)).
 4. Run `docker compose -f compose.example.yaml up -d --wait --wait-timeout 300`. The app applies its store migrations on start and answers `GET /health` with `503` until they are done.
 5. Check that `GET /health` answers `200 {"status":"ok"}`, then open Connections and read the connection check of each connection.
 6. To go back, stop the app, restore the backup into an empty store and start the older image. Without a backup there is no way back, because the store has no down migration.
@@ -41,6 +41,6 @@ The steps below are run by `scripts/verify-upgrade.sh` before a release: it star
 3. The security review, `docs/security-review.md`: no finding of severity Medium or higher is open. A finding is fixed, or accepted with `Accepted by <name>: <reason>`, before the release.
 4. `scripts/verify-upgrade.sh` and `scripts/verify-quick-start.sh` against the image to be released.
 
-Pushing a tag `vX.Y.Z` then starts `.github/workflows/release.yml`. It runs the checks of `.github/workflows/ci.yml` again, sets the version of the tag with `scripts/set-release-version.ts` in the build tree, builds the image from the `Dockerfile`, runs `scripts/verify-image.sh` against it with the expected version, and only then pushes it to `ghcr.io/christhompsontldr/pharos` as `<version>` and `<major>.<minor>` (never `latest`). A tag that is not of the form `vX.Y.Z`, or a red step, publishes nothing.
+Pushing a tag `vX.Y.Z` then starts `.github/workflows/release.yml`. It runs the checks of `.github/workflows/ci.yml` again, sets the version of the tag with `scripts/set-release-version.ts` in the build tree, builds the image from the `Dockerfile`, runs `scripts/verify-image.sh` against it with the expected version, and only then pushes it to `ghcr.io/christhompsontldr/pharos` as `<version>` and `<major>.<minor>` (never `latest`). The minor version moves only for the highest release of that minor version: running the release of an older patch again pushes its `<version>` alone. A tag that is not of the form `vX.Y.Z`, or a red step, publishes nothing.
 
 The release notes list what the release changes in the supported windows, the settings and the store, with the upgrade steps.

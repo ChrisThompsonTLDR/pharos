@@ -13,7 +13,7 @@ import { ClientDeadlineError, QueueRefusal, SchemaVersionRefusal } from './error
 import { type QueueParameters, sameQueueSettings } from './queueParameters'
 
 const clientPoolSize = 2
-export const applicationName = 'dbos-ui'
+export const applicationName = 'pharos'
 
 export type ClientLimits = { deadlineMs: number; statementTimeoutMs: number }
 /** schemaVersion is the version read from the database for this action; it decides the SDK client. */

@@ -1,3 +1,23 @@
 @import "tailwindcss" source(".");
 @import "./styles/tokens.css";
 @import "./styles/bars.css";
+
+@layer base {
+  @variant max-lg {
+    button,
+    select,
+    summary,
+    input:not([type="checkbox"], [type="radio"]),
+    label:has(> input:is([type="checkbox"], [type="radio"])) {
+      min-height: 44px;
+    }
+
+    label:has(> input:is([type="checkbox"], [type="radio"])) {
+      min-width: 44px;
+    }
+
+    summary {
+      align-content: center;
+    }
+  }
+}

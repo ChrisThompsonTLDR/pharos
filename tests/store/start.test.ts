@@ -11,7 +11,7 @@ const firstAdmin = {
   PHAROS_ADMIN_USERNAME: 'admin',
   PHAROS_ADMIN_PASSWORD: 'first-admin-password-1',
 }
-const unreachableUrl = `postgres://dbos_ui:${password}@127.0.0.1:1/dbos_ui`
+const unreachableUrl = `postgres://pharos:${password}@127.0.0.1:1/pharos`
 const databases: TestDatabase[] = []
 
 afterEach(async () => {
@@ -25,7 +25,7 @@ async function freshDatabase() {
 }
 
 function secretFile(content: string) {
-  const file = join(mkdtempSync(join(tmpdir(), 'dbos-ui-secret-')), 'secret')
+  const file = join(mkdtempSync(join(tmpdir(), 'pharos-secret-')), 'secret')
   writeFileSync(file, content)
   return file
 }

@@ -10,6 +10,7 @@ import {
   type RestartScopeView,
 } from '../../workflows/actions'
 import { languageOf } from '../../workflows/language'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass, plural } from './actionStyles'
 
 type Step =
@@ -57,9 +58,7 @@ export function RestartConfirm({
   const Icon = rewinding ? Rewind : Play
   const startStep = Number(stepText)
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload re-reads the count on purpose
   useEffect(() => {

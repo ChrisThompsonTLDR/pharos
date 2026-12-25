@@ -31,11 +31,11 @@ describe('the grants of src/server/dbos/grants.ts equal the research SQL', () =>
 describe('the research SQL parser', () => {
   it('ignores comments and schema grants and refuses a read-only grant that is not SELECT', () => {
     const parsed = parseResearchGrants(
-      '-- c\nGRANT USAGE ON SCHEMA dbos TO dbosui_ro;\nGRANT SELECT ON dbos.a, dbos.b TO dbosui_ro; -- x\nGRANT SELECT, DELETE ON dbos.a TO dbosui_rw;',
+      '-- c\nGRANT USAGE ON SCHEMA dbos TO pharos_ro;\nGRANT SELECT ON dbos.a, dbos.b TO pharos_ro; -- x\nGRANT SELECT, DELETE ON dbos.a TO pharos_rw;',
     )
     expect(parsed.readTables).toEqual(['a', 'b'])
     expect(parsed.write).toEqual([['a', ['SELECT', 'DELETE']]])
-    expect(() => parseResearchGrants('GRANT INSERT ON dbos.a TO dbosui_ro;')).toThrow(/not SELECT/)
+    expect(() => parseResearchGrants('GRANT INSERT ON dbos.a TO pharos_ro;')).toThrow(/not SELECT/)
     expect(() => parseResearchGrants('-- nothing')).toThrow(/no grants/)
   })
 })

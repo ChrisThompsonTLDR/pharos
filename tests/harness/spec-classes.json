@@ -35,11 +35,17 @@
     "fixtures.harness.spec.ts": {
       "unmarked": "Reads the fixture databases through SQL, including information_schema."
     },
+    "frame-probe.harness.spec.ts": {
+      "unmarked": "Checks the frame probe itself on an empty page, in the jobs whose frame budgets rely on it; seven seconds."
+    },
     "home.ui.spec.ts": {
       "unmarked": "Independent in fact, but four short tests on the production build that the harness self-test also runs; splitting them out saves seconds."
     },
     "index-detection.supported.spec.ts": {
       "unmarked": "Creates and drops an index and reads the catalog state, which is Postgres behavior."
+    },
+    "keyboard.supported.spec.ts": {
+      "unmarked": "Runs a cancel, a bulk delete and queue, schedule and user actions, whose results Postgres stores."
     },
     "marketing-screenshots.harness.spec.ts": {
       "unmarked": "A manual job that saves screenshots and asserts nothing about Postgres; it skips unless PHAROS_SCREENSHOT_DIR is set, and the workflow screenshots.yml runs it on Postgres 19."

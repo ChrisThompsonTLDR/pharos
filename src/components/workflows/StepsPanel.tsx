@@ -22,6 +22,7 @@ import { useWorkflowSteps } from '../../workflows/useWorkflowSteps'
 import { Bar } from '../bars/Bar'
 import { BarLegend } from '../bars/BarLegend'
 import { BAR_META } from '../bars/fills'
+import { tapLink } from '../responsive/touch'
 import { Untrusted } from '../Untrusted'
 import { ListError, StaleBanner } from './ListStates'
 
@@ -231,7 +232,7 @@ const StepRow = memo(function StepRow({ view }: { view: StepView }) {
             <Link
               to="/workflows"
               search={(previous) => ({ ...previous, workflow: view.childWorkflowId ?? '' })}
-              className="break-all font-mono text-accent underline"
+              className={`break-all font-mono text-accent underline ${tapLink}`}
             >
               <Untrusted text={view.childWorkflowId} />
             </Link>

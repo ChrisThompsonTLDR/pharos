@@ -55,7 +55,7 @@ export const WorkflowCard = memo(function WorkflowCard({
       {checked !== undefined && (
         <label
           data-select-hit
-          className="mt-[6px] flex size-[32px] shrink-0 cursor-pointer items-center justify-center"
+          className="mt-[6px] flex shrink-0 lg:size-[32px] cursor-pointer items-center justify-center"
         >
           <input
             type="checkbox"

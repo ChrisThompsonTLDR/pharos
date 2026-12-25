@@ -12,6 +12,7 @@ import {
 } from '../components/queues/QueueStates'
 import { QueueTable } from '../components/queues/QueueTable'
 import { RegisterQueueForm } from '../components/queues/RegisterQueueForm'
+import { tapLink } from '../components/responsive/touch'
 import { buttonClass } from '../components/workflows/actionStyles'
 import { EnqueueForm } from '../components/workflows/EnqueueForm'
 import { searchForNewWorkflow } from '../components/workflows/ForkedNotice'
@@ -187,7 +188,7 @@ function QueuesScreen() {
                   to="/workflows"
                   search={(previous) => searchForNewWorkflow(previous, done.outcome.newWorkflowId)}
                   data-enqueue-link
-                  className="break-all font-mono text-accent underline"
+                  className={`break-all font-mono text-accent underline ${tapLink}`}
                 >
                   {done.outcome.newWorkflowId}
                 </Link>

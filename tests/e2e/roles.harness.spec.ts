@@ -7,9 +7,9 @@ for (const f of stack.fixtures) {
   test.describe(`${f.id} roles`, () => {
     test('every connection the UI gets is a non-superuser role with the measured name', async () => {
       const expected: [string, string][] = [
-        [f.readOnlyUrl, 'dbosui_ro'],
-        [f.writeUrl, 'dbosui_rw'],
-        [f.storeUrl, 'dbosui_store'],
+        [f.readOnlyUrl, 'pharos_ro'],
+        [f.writeUrl, 'pharos_rw'],
+        [f.storeUrl, 'pharos_store'],
       ]
       for (const [url, name] of expected) {
         const [row] = await query<{

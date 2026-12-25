@@ -7,6 +7,7 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import type { ScheduleListError } from '../../schedules/client'
+import { tapLink } from '../responsive/touch'
 
 const action =
   'inline-flex items-center gap-[6px] rounded-ui border border-line bg-surface px-[10px] py-[4px] text-ink hover:bg-surface-2'
@@ -114,7 +115,7 @@ export function SchedulesNoConnection({ canManage }: { canManage: boolean }) {
         {canManage ? (
           <>
             Add a connection, or choose one in the header, to see its schedules.{' '}
-            <a href="/connections" className="text-accent underline">
+            <a href="/connections" className={`text-accent underline ${tapLink}`}>
               Manage connections
             </a>
           </>

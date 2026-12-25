@@ -1,5 +1,5 @@
 import { createFileRoute, useRouteContext } from '@tanstack/react-router'
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import {
   changeRole,
   createUser,
@@ -10,6 +10,7 @@ import {
   resetPassword,
   setDisabled,
 } from '../auth/users'
+import { useFocusAfterBusy } from '../components/dialog/focusReturn'
 import { cardTable } from '../components/responsive/cardTable'
 import { TABS } from '../components/shell/tabs'
 
@@ -45,6 +46,31 @@ function UsersManager({ csrfToken }: { csrfToken: string }) {
   const [confirming, setConfirming] = useState<string | null>(null)
   const [resetting, setResetting] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const outcome = useRef<HTMLParagraphElement>(null)
+  const controls = useRef(new Map<string, HTMLElement>())
+  const nextFocus = useRef<string | null>(null)
+  useFocusAfterBusy(busy, outcome)
+
+  const control = (name: string) => (node: HTMLElement | null) => {
+    if (node === null) {
+      controls.current.delete(name)
+    } else {
+      controls.current.set(name, node)
+    }
+  }
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: opening or closing a step in a row is the trigger, the control to focus is in the ref
+  useEffect(() => {
+    if (nextFocus.current !== null) {
+      controls.current.get(nextFocus.current)?.focus()
+      nextFocus.current = null
+    }
+  }, [confirming, resetting])
+
+  function step(set: (id: string | null) => void, id: string | null, focus: string) {
+    nextFocus.current = focus
+    set(id)
+  }
 
   const reload = useCallback(async () => {
     try {
@@ -98,12 +124,17 @@ function UsersManager({ csrfToken }: { csrfToken: string }) {
         <Icon aria-hidden="true" size={18} /> {label}
       </h1>
       {error !== null && (
-        <p role="alert" className="rounded-ui border border-danger p-2 text-danger">
+        <p
+          ref={outcome}
+          tabIndex={-1}
+          role="alert"
+          className="rounded-ui border border-danger p-2 text-danger"
+        >
           {error}
         </p>
       )}
       {notice !== null && (
-        <p role="status" className="rounded-ui border border-line p-2">
+        <p ref={outcome} tabIndex={-1} role="status" className="rounded-ui border border-line p-2">
           {notice}
         </p>
       )}
@@ -230,6 +261,7 @@ function UsersManager({ csrfToken }: { csrfToken: string }) {
                         }}
                       >
                         <input
+                          ref={control(`password ${user.id}`)}
                           name="password"
                           type="password"
                           aria-label={`New password for ${user.username}`}
@@ -240,16 +272,21 @@ function UsersManager({ csrfToken }: { csrfToken: string }) {
                         <button type="submit" disabled={busy} className={button}>
                           Save password
                         </button>
-                        <button type="button" className={button} onClick={() => setResetting(null)}>
+                        <button
+                          type="button"
+                          className={button}
+                          onClick={() => step(setResetting, null, `reset ${user.id}`)}
+                        >
                           Cancel
                         </button>
                       </form>
                     ) : (
                       <button
+                        ref={control(`reset ${user.id}`)}
                         type="button"
                         disabled={busy}
                         className={button}
-                        onClick={() => setResetting(user.id)}
+                        onClick={() => step(setResetting, user.id, `password ${user.id}`)}
                       >
                         Reset password
                         <span className="sr-only"> {user.username}</span>
@@ -263,6 +300,7 @@ function UsersManager({ csrfToken }: { csrfToken: string }) {
                         </p>
                       )}
                       <button
+                        ref={control(`confirm ${user.id}`)}
                         type="button"
                         disabled={busy}
                         className={`${button} text-danger`}
@@ -273,16 +311,21 @@ function UsersManager({ csrfToken }: { csrfToken: string }) {
                         Confirm delete
                         <span className="sr-only"> {user.username}</span>
                       </button>
-                      <button type="button" className={button} onClick={() => setConfirming(null)}>
+                      <button
+                        type="button"
+                        className={button}
+                        onClick={() => step(setConfirming, null, `delete ${user.id}`)}
+                      >
                         Cancel
                       </button>
                     </>
                   ) : (
                     <button
+                      ref={control(`delete ${user.id}`)}
                       type="button"
                       disabled={busy}
                       className={`${button} text-danger`}
-                      onClick={() => setConfirming(user.id)}
+                      onClick={() => step(setConfirming, user.id, `confirm ${user.id}`)}
                     >
                       Delete
                       <span className="sr-only"> {user.username}</span>

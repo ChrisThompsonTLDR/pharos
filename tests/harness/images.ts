@@ -3,7 +3,7 @@ export function runIdFromEnv(): string {
   return id !== undefined && id !== '' ? id.replace(/[^a-zA-Z0-9]/g, '') : 'local'
 }
 
-export const fixtureImageRepositories = { py: 'dbos-ui-fx-py', ts: 'dbos-ui-fx-ts' } as const
+export const fixtureImageRepositories = { py: 'pharos-fx-py', ts: 'pharos-fx-ts' } as const
 
 // Every image a run tags is keyed by its run id, so the run removes exactly its own images and
 // jobs sharing one Docker daemon never delete each other's.
@@ -17,11 +17,11 @@ export function fixtureImageTag(
 }
 
 export function uiImageTag(runId: string): string {
-  return `dbos-ui:e2e-${runId}`
+  return `pharos:e2e-${runId}`
 }
 
 export function runnerImageTag(runId: string): string {
-  return `dbos-ui-e2e-runner:${runId}`
+  return `pharos-e2e-runner:${runId}`
 }
 
 // The run whose containers build the fixtures. `down` removes them by this name when a stop cut the build.

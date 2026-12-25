@@ -15,8 +15,8 @@ import { classify, hasRole, isSafeMethod, type Role } from './policy'
 import { touchSession } from './sessions'
 import type { SignInGuard } from './signInGuard'
 
-export const sessionCookie = '__Host-dbos-ui-session'
-export const loginCsrfCookie = '__Host-dbos-ui-login-csrf'
+export const sessionCookie = '__Host-pharos-session'
+export const loginCsrfCookie = '__Host-pharos-login-csrf'
 export const csrfHeader = 'x-csrf-token'
 export const backgroundPollHeader = 'x-background-poll'
 
@@ -73,6 +73,30 @@ export async function principalOf(deps: AuthDeps, request: Request): Promise<Pri
 
 function json(status: number, body: Record<string, string>): Response {
   return Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
+}
+
+export class SessionEndedError extends Error {
+  constructor() {
+    super('Sign in first')
+    this.name = 'SessionEndedError'
+  }
+}
+
+export function isSessionEnded(error: unknown): error is SessionEndedError {
+  return error instanceof Error && error.name === 'SessionEndedError'
+}
+
+export function sessionEndedResponse(error: SessionEndedError): Response {
+  return json(401, { error: 'unauthenticated', message: error.message })
+}
+
+export async function principalFor(deps: AuthDeps, request: Request): Promise<Principal> {
+  const principal = await principalOf(deps, request)
+  if (principal === null) {
+    // The gate saw a live session; another request can end it before this handler reads it again.
+    throw new SessionEndedError()
+  }
+  return principal
 }
 
 function unauthenticated(request: Request, url: URL): Response {

@@ -6,7 +6,7 @@ import { DecryptionError, decryptSecret, encryptSecret } from '../connections/se
 import { sameSecret } from './gate'
 import type { OidcFailure } from './oidc-failures'
 
-export const oidcFlowCookie = '__Host-dbos-ui-oidc-flow'
+export const oidcFlowCookie = '__Host-pharos-oidc-flow'
 export const flowLifetimeSeconds = 600
 export const clockToleranceSeconds = 5
 const maxNextPathLength = 1_024
@@ -30,7 +30,7 @@ export type OidcClient = {
 }
 
 export function flowKeyFrom(encryptionKey: Buffer): Buffer {
-  return Buffer.from(hkdfSync('sha256', encryptionKey, Buffer.alloc(0), 'dbos-ui oidc flow v1', 32))
+  return Buffer.from(hkdfSync('sha256', encryptionKey, Buffer.alloc(0), 'pharos oidc flow v1', 32))
 }
 
 export type FlowState = {

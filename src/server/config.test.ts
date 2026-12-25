@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ConfigError, loadConfig, noAuthBind } from './config'
 
-const storeUrl = 'postgres://dbos_ui:secret@localhost:5432/dbos_ui'
+const storeUrl = 'postgres://pharos:secret@localhost:5432/pharos'
 const encryptionKey = Buffer.alloc(32, 7).toString('base64')
 const base = {
   PHAROS_STORE_URL: storeUrl,
@@ -13,14 +13,14 @@ const base = {
 }
 
 function secretFile(content: string) {
-  const dir = mkdtempSync(join(tmpdir(), 'dbos-ui-config-'))
+  const dir = mkdtempSync(join(tmpdir(), 'pharos-config-'))
   const file = join(dir, 'secret')
   writeFileSync(file, content)
   return file
 }
 
 describe('PHAROS_STORE_MIGRATE_URL', () => {
-  const migrateUrl = 'postgres://dbos_ui_owner:other@localhost:5432/dbos_ui'
+  const migrateUrl = 'postgres://pharos_owner:other@localhost:5432/pharos'
 
   it('is absent by default, which keeps the single-url setup', () => {
     expect(loadConfig(base).migrateUrl).toBeUndefined()
@@ -74,7 +74,7 @@ describe('loadConfig', () => {
   })
 
   it('accepts the postgresql scheme', () => {
-    const url = 'postgresql://localhost/dbos_ui'
+    const url = 'postgresql://localhost/pharos'
     expect(loadConfig({ ...base, PHAROS_STORE_URL: url }).storeUrl).toBe(url)
   })
 
@@ -252,7 +252,7 @@ describe('oidc settings', () => {
     ...base,
     PHAROS_AUTH_MODE: 'oidc',
     PHAROS_OIDC_ISSUER: 'https://idp.example.com/realms/ops',
-    PHAROS_OIDC_CLIENT_ID: 'dbos-ui',
+    PHAROS_OIDC_CLIENT_ID: 'pharos',
     PHAROS_OIDC_CLIENT_SECRET: 's3cret-value',
     PHAROS_OIDC_REDIRECT_URL: 'https://dbos.example.com/api/auth/oidc/callback',
   }
@@ -260,7 +260,7 @@ describe('oidc settings', () => {
   it('reads the issuer, client id, client secret and redirect address', () => {
     expect(loadConfig(oidcBase).oidc).toEqual({
       issuer: 'https://idp.example.com/realms/ops',
-      clientId: 'dbos-ui',
+      clientId: 'pharos',
       clientSecret: 's3cret-value',
       redirectUrl: 'https://dbos.example.com/api/auth/oidc/callback',
       allowInsecureHttp: false,
@@ -391,8 +391,8 @@ describe('PHAROS_SSL_ROOT_CERT_DIR', () => {
 
   it('reads an absolute directory', () => {
     expect(
-      loadConfig({ ...base, PHAROS_SSL_ROOT_CERT_DIR: '/etc/dbos-ui/certs' }).sslRootCertDir,
-    ).toBe('/etc/dbos-ui/certs')
+      loadConfig({ ...base, PHAROS_SSL_ROOT_CERT_DIR: '/etc/pharos/certs' }).sslRootCertDir,
+    ).toBe('/etc/pharos/certs')
   })
 
   it('refuses a relative path, naming the setting', () => {
@@ -423,7 +423,7 @@ describe('the listen address in insecure-no-auth', () => {
     },
   )
 
-  it.each(['0.0.0.0', '::', '192.168.1.20', 'dbos-ui.internal'])(
+  it.each(['0.0.0.0', '::', '192.168.1.20', 'pharos.internal'])(
     'refuses to listen on %s, naming the way out',
     (host) => {
       const decision = noAuthBind({ ...noAuth, HOST: host })

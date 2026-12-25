@@ -146,7 +146,7 @@ describe('a store with a separate migrator role', () => {
 
   it('applies the migrations a later version adds to a store the migrator already built', async () => {
     const setup = await twoRoles()
-    const early = mkdtempSync(join(tmpdir(), 'dbos-ui-early-'))
+    const early = mkdtempSync(join(tmpdir(), 'pharos-early-'))
     const shipped = readdirSync(defaultMigrationsDir).sort()
     for (const file of shipped.slice(0, 7)) {
       cpSync(join(defaultMigrationsDir, file), join(early, file))

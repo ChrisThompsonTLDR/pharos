@@ -11,6 +11,7 @@ import {
   fetchDeleteQueueScope,
   postDeleteQueue,
 } from '../../workflows/actions'
+import { useDialogFocus } from '../dialog/useDialogFocus'
 import { buttonClass } from '../workflows/actionStyles'
 
 type Step =
@@ -76,9 +77,7 @@ export function DeleteQueueConfirm({ name, csrfToken, connectionId, onClose, onD
   const titleId = useId()
   const warningId = useId()
 
-  useEffect(() => {
-    panel.current?.focus()
-  }, [])
+  useDialogFocus(panel)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload re-reads the count on purpose
   useEffect(() => {

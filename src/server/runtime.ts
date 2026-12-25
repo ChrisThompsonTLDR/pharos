@@ -5,8 +5,8 @@ import type { App } from './startup'
 import type { DetailDeps } from './workflows/endpoints'
 
 // Nitro bundles the startup plugin and the routes as separate chunks, each with its own copy of this module.
-const healthKey = Symbol.for('dbos-ui.health')
-const appKey = Symbol.for('dbos-ui.app')
+const healthKey = Symbol.for('pharos.health')
+const appKey = Symbol.for('pharos.app')
 const shared = globalThis as typeof globalThis & { [healthKey]?: Health; [appKey]?: App }
 
 shared[healthKey] ??= createHealth()

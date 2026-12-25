@@ -93,6 +93,20 @@ export function ListControls({
   onSort: (field: SortField | null, direction: SortDirection | null) => void
 }) {
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const textInput = useRef<HTMLInputElement>(null)
+  const matchSelect = useRef<HTMLSelectElement>(null)
+  const appliedText = search?.text ?? ''
+  const appliedMode = search?.mode ?? 'prefix'
+  useEffect(() => {
+    if (textInput.current !== null) {
+      textInput.current.value = appliedText
+    }
+  }, [appliedText])
+  useEffect(() => {
+    if (matchSelect.current !== null) {
+      matchSelect.current.value = appliedMode
+    }
+  }, [appliedMode])
   const hintId = useId()
   const optionClass = optionsOpen ? '' : 'max-lg:hidden'
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -105,24 +119,24 @@ export function ListControls({
     <div className="mb-3 flex flex-wrap items-center gap-2" data-state="list-controls">
       <form className="flex flex-wrap items-center gap-2 max-lg:w-full" onSubmit={submit}>
         <input
-          key={search?.text ?? ''}
+          ref={textInput}
           type="search"
           name="search"
           aria-label="Search workflows"
           placeholder="Name or id"
-          defaultValue={search?.text ?? ''}
-          className={`${control} w-[14rem] max-lg:min-h-[44px] max-lg:min-w-0 max-lg:flex-1`}
+          defaultValue={appliedText}
+          className={`${control} w-[14rem] max-lg:min-w-0 max-lg:flex-1`}
         />
-        <button type="submit" data-action="search" className={`${button} max-lg:min-h-[44px]`}>
+        <button type="submit" data-action="search" className={`${button}`}>
           <Search aria-hidden="true" size={14} /> Search
         </button>
         <select
-          key={search?.mode ?? 'prefix'}
+          ref={matchSelect}
           name="match"
           aria-label="Search match"
           aria-describedby={hintId}
-          defaultValue={search?.mode ?? 'prefix'}
-          className={`${control} max-lg:min-h-[44px] ${optionClass}`}
+          defaultValue={appliedMode}
+          className={`${control} ${optionClass}`}
         >
           <option value="prefix">Starts with</option>
           <option value="contains">Contains</option>
@@ -133,7 +147,7 @@ export function ListControls({
         data-search-options
         aria-expanded={optionsOpen}
         onClick={() => setOptionsOpen((current) => !current)}
-        className={`${button} min-h-[44px] lg:hidden`}
+        className={`${button} lg:hidden`}
       >
         <SlidersHorizontal aria-hidden="true" size={14} /> Search options
         <ChevronDown
@@ -142,11 +156,7 @@ export function ListControls({
           className={optionsOpen ? 'rotate-180' : undefined}
         />
       </button>
-      <SortSelect
-        sort={sort}
-        onSort={onSort}
-        className={`${control} max-lg:min-h-[44px] ${optionClass}`}
-      />
+      <SortSelect sort={sort} onSort={onSort} className={`${control} ${optionClass}`} />
       <p id={hintId} className={`basis-full text-[12px] text-muted ${optionClass}`}>
         Starts with matches a name or id, case sensitive. Contains matches a name within the last
         hour.

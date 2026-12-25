@@ -50,7 +50,7 @@ function lockTypescript(sdk: string): void {
     join(dir, 'package.json'),
     `${JSON.stringify(
       {
-        name: 'dbos-ui-fixture',
+        name: 'pharos-fixture',
         private: true,
         type: 'module',
         dependencies: { '@dbos-inc/dbos-sdk': sdk },

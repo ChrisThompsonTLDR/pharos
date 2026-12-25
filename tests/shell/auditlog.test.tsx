@@ -2,7 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { AuditLogEntry } from '../../src/audit/client'
 import { auditUrl, noFilters } from '../../src/audit/client'
-import { AuditTable, formatAuditTime } from '../../src/components/audit/AuditTable'
+import { AuditRow, AuditTable, formatAuditTime } from '../../src/components/audit/AuditTable'
 import { ChainLine } from '../../src/components/audit/ChainLine'
 
 const base: AuditLogEntry = {
@@ -144,5 +144,11 @@ describe('the chain line', () => {
     expect(html).toContain('data-chain="broken"')
     expect(html).toContain('Chain BROKEN at entry #17: this row was changed')
     expect(html).toContain('<svg')
+  })
+})
+
+describe('the audit row', () => {
+  it('is memoized, so each release step on leave skips the rows whose entry did not change', () => {
+    expect((AuditRow as unknown as { $$typeof: symbol }).$$typeof).toBe(Symbol.for('react.memo'))
   })
 })

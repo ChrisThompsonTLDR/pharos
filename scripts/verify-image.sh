@@ -6,12 +6,12 @@ source "$(dirname "${BASH_SOURCE[0]}")/ci-postgres.sh"
 image="${1:?usage: verify-image.sh <image-tag> [run-suffix] [expected-version]}"
 suffix="${2:-$$}"
 expected_version="${3:-}"
-running="dbos-ui-verify-${suffix}"
-unconfigured="dbos-ui-verify-unconfigured-${suffix}"
-noauth="dbos-ui-verify-noauth-${suffix}"
-nokey="dbos-ui-verify-nokey-${suffix}"
-store="dbos-ui-verify-store-${suffix}"
-network="dbos-ui-verify-net-${suffix}"
+running="pharos-verify-${suffix}"
+unconfigured="pharos-verify-unconfigured-${suffix}"
+noauth="pharos-verify-noauth-${suffix}"
+nokey="pharos-verify-nokey-${suffix}"
+store="pharos-verify-store-${suffix}"
+network="pharos-verify-net-${suffix}"
 postgres_image="postgres:19.0-alpine@sha256:8b0ff4cdf221f0c53d7fcda681d3b461be725c492cd881c5ec9c0ad25023f188"
 store_password="verify-$suffix"
 store_url="postgres://postgres:${store_password}@${store}:5432/postgres"
@@ -22,6 +22,8 @@ cleanup() {
   docker network rm "$network" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+# A rerun has the names of the attempt before it, whose containers are left when its machine stopped.
+cleanup
 
 docker network create "$network" >/dev/null
 docker run -d --name "$store" --network "$network" --memory 768m --memory-swap 768m \

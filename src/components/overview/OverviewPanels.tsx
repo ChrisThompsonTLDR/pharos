@@ -6,6 +6,7 @@ import { overviewLimit } from '../../server/dbos/limits'
 import { formatAge, formatCount, formatDuration } from '../../workflows/format'
 import { Bar } from '../bars/Bar'
 import { BAR_META } from '../bars/fills'
+import { tapLink } from '../responsive/touch'
 import { Untrusted } from '../Untrusted'
 import { StatusLabel } from '../workflows/WorkflowCard'
 import { PanelFrame } from './PanelFrame'
@@ -262,7 +263,7 @@ export function OldestEnqueuedPanel({ connectionId, range }: Props) {
                 to="/workflows"
                 search={(previous) => ({ ...previous, workflow: data.oldest?.id })}
                 data-oldest-id={data.oldest.id}
-                className="font-mono text-accent underline"
+                className={`font-mono text-accent underline ${tapLink}`}
               >
                 <Untrusted text={data.oldest.id} />
               </Link>

@@ -15,11 +15,15 @@ export class DockerTimeoutError extends Error {
   }
 }
 
-function failIfTimedOut(r: { error?: Error }, args: string[], timeoutMs: number): void {
+function failIfTimedOut(
+  r: { error?: Error; status: number | null },
+  args: string[],
+  timeoutMs: number,
+): void {
   if (r.error === undefined) return
-  if ((r.error as NodeJS.ErrnoException).code === 'ETIMEDOUT') {
-    throw new DockerTimeoutError(args, timeoutMs)
-  }
+  const { code } = r.error as NodeJS.ErrnoException
+  if (code === 'ETIMEDOUT') throw new DockerTimeoutError(args, timeoutMs)
+  if (code === 'EPIPE' && r.status !== 0) return
   throw r.error
 }
 
