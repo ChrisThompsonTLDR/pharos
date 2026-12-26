@@ -73,6 +73,11 @@ function normalizePath(pathname: string): string | null {
   return `/${kept.join('/')}${trailingSlash ? '/' : ''}`
 }
 
+export function isPagePath(rawPathname: string): boolean {
+  const pathname = normalizePath(rawPathname)
+  return pathname !== null && !/^\/api(\/|$)/.test(pathname)
+}
+
 const workflowActionRoute = /^\/api\/workflow-actions\/([a-z]+)\/?$/
 const queueActionRoute = /^\/api\/queue-actions\/(register|delete)\/?$/
 const bulkActionRoute = /^\/api\/bulk-actions\/(cancel|resume|delete)\/(scope|start)\/?$/

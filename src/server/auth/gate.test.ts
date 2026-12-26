@@ -121,3 +121,40 @@ describe('the Host a request names', () => {
     ).toBe(403)
   })
 })
+
+describe('a request without a session', () => {
+  async function answer(method: string, path: string, headers: Record<string, string>) {
+    const response = await gate(
+      depsFor('local'),
+      request(method, path, { host: 'localhost:3000', ...headers }),
+    )
+    return { status: response?.status, location: response?.headers.get('location') }
+  }
+
+  it.each<Record<string, string>>([{ accept: 'text/html,*/*;q=0.8' }, { accept: '*/*' }, {}])(
+    'is sent from a page to sign in with %j, so a shared link shows its preview',
+    async (headers) => {
+      expect(await answer('GET', '/', headers)).toEqual({
+        status: 302,
+        location: '/login?next=%2F',
+      })
+      expect(await answer('GET', '/workflows?status=ERROR', headers)).toEqual({
+        status: 302,
+        location: '/login?next=%2Fworkflows%3Fstatus%3DERROR',
+      })
+    },
+  )
+
+  it.each(['/api/workflows', '/API/workflows', '//api/workflows', '/api'])(
+    'gets 401 from %s with */*, as a script expects',
+    async (path) => {
+      expect((await answer('GET', path, { accept: '*/*' })).status).toBe(401)
+    },
+  )
+
+  it('gets 401 from a page address when it asks only for JSON or sends a write', async () => {
+    expect((await answer('GET', '/workflows', { accept: 'application/json' })).status).toBe(401)
+    const write = { accept: '*/*', 'content-type': 'application/json' }
+    expect((await answer('POST', '/workflows', write)).status).toBe(401)
+  })
+})

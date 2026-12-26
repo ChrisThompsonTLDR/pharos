@@ -11,7 +11,7 @@ import {
 import { readCookie } from './cookies'
 import { hostAllowed } from './hosts'
 import type { OidcClient } from './oidc'
-import { classify, hasRole, isSafeMethod, type Role } from './policy'
+import { classify, hasRole, isPagePath, isSafeMethod, type Role } from './policy'
 import { touchSession } from './sessions'
 import type { SignInGuard } from './signInGuard'
 
@@ -99,9 +99,17 @@ export async function principalFor(deps: AuthDeps, request: Request): Promise<Pr
   return principal
 }
 
+function wantsPage(request: Request, url: URL): boolean {
+  if (request.method !== 'GET') {
+    return false
+  }
+  const accept = request.headers.get('accept') ?? '*/*'
+  // Link preview services ask for a page with */*, not text/html.
+  return accept.includes('text/html') || (accept.includes('*/*') && isPagePath(url.pathname))
+}
+
 function unauthenticated(request: Request, url: URL): Response {
-  const wantsPage = request.method === 'GET' && request.headers.get('accept')?.includes('text/html')
-  if (wantsPage === true) {
+  if (wantsPage(request, url)) {
     const next = encodeURIComponent(`${url.pathname}${url.search}`)
     return new Response(null, { status: 302, headers: { location: `/login?next=${next}` } })
   }
