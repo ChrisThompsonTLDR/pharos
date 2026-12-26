@@ -105,6 +105,20 @@ describe('every page', () => {
     expect(html(out, 'guide.html')).toMatch(/aria-current="page"[^>]*>\s*The guide/)
   })
 
+  it('has a social preview with its own title and address', () => {
+    const guide = html(out, 'guide.html')
+    expect(guide).toContain('<meta property="og:title" content="The guide - Pharos">')
+    expect(guide).toContain('<meta property="og:url" content="https://pharos.foo/docs/guide.html">')
+    expect(guide).toContain('content="https://pharos.foo/img/social-card.png"')
+    expect(html(out, 'index.html')).toContain('content="https://pharos.foo/docs/"')
+  })
+
+  it('names no version when the build is of main, which has none', () => {
+    const main = fixture(basic)
+    buildDocs({ root: main.root, outDir: main.out, version: '0.0.0', css: false })
+    expect(html(main.out, 'guide.html')).not.toContain('0.0.0')
+  })
+
   it('follows the system light or dark theme', () => {
     const page = html(out, 'index.html')
     expect(page).toContain('<meta name="color-scheme" content="light dark">')

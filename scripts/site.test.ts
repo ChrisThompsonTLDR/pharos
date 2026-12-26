@@ -50,6 +50,22 @@ describe('site/index.html', () => {
     expect(/<html lang="[a-z-]+"/.test(html)).toBe(true)
   })
 
+  it('has a social preview whose image is a 1200 by 630 PNG that the site serves', () => {
+    const property = (name: string) =>
+      new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)">`).exec(html)?.[1]
+    for (const name of ['og:title', 'og:description', 'og:type', 'og:image:alt']) {
+      expect(property(name), name).toBeTruthy()
+    }
+    expect(property('og:url')).toBe('https://pharos.foo/')
+    expect(property('twitter:card')).toBe('summary_large_image')
+    const image = property('og:image') ?? ''
+    expect(image).toMatch(/^https:\/\/pharos\.foo\/img\/[\w-]+\.png$/)
+    const png = readFileSync(join(root, 'site', new URL(image).pathname))
+    expect(png.toString('latin1', 1, 4)).toBe('PNG')
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+    expect(read('src', 'routes', '__root.tsx')).toContain(image)
+  })
+
   it('points every local src, srcset and href at a file that exists', () => {
     const missing: string[] = []
     for (const { value } of urls().filter(({ value }) => isLocal(value))) {

@@ -18,6 +18,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 export type Page = { source: string; file: string; title: string }
 export type BuildOptions = { root: string; outDir: string; version: string; css?: boolean }
 
+const siteUrl = 'https://pharos.foo/'
+
 const icon = (component: typeof Copy, size: number) =>
   renderToStaticMarkup(createElement(component, { size, 'aria-hidden': true }))
 
@@ -117,6 +119,13 @@ function layout(
         : `<a href="${entry.file}" class="block rounded-md px-3 py-1.5 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900">${escapeHtml(entry.title)}</a>`,
     )
     .join('\n          ')
+  // main carries 0.0.0 in package.json; only a release sets a version, so a build of main names none.
+  const release = version === '0.0.0' ? undefined : `v${escapeHtml(version)}`
+  const title = page.source === 'README.md' ? 'Pharos documentation' : `${page.title} - Pharos`
+  const description =
+    page.source === 'README.md'
+      ? 'How to run, configure and operate Pharos, a self-hosted web UI for DBOS Transact workflows.'
+      : `${page.title}: documentation of Pharos, a self-hosted web UI for DBOS Transact workflows.`
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -125,13 +134,24 @@ function layout(
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="brand/pharos-mark.svg" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/svg+xml" href="brand/pharos-mark-dark.svg" media="(prefers-color-scheme: dark)">
-  <title>${escapeHtml(page.title)} - Pharos v${escapeHtml(version)}</title>
+  <title>${escapeHtml(title)}${release === undefined ? '' : ` ${release}`}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pharos">
+  <meta property="og:url" content="${siteUrl}docs/${page.file === 'index.html' ? '' : page.file}">
+  <meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:image" content="${siteUrl}img/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Pharos lighthouse and the line Every DBOS workflow, in one view, next to the workflow list of the app.">
+  <meta name="twitter:card" content="summary_large_image">
 ${stylesheet ? '  <link rel="stylesheet" href="docs.css">\n' : ''}</head>
 <body class="bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
   <header class="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
     <a href="index.html" class="flex items-center gap-2 text-lg font-semibold"><picture><source srcset="brand/pharos-mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="brand/pharos-mark.svg" alt="" width="28" height="28"></picture><span>Pharos documentation</span></a>
-    <span class="rounded-full border border-zinc-300 px-3 py-0.5 text-sm dark:border-zinc-700">v${escapeHtml(version)}</span>
-  </header>
+${release === undefined ? '' : `    <span class="rounded-full border border-zinc-300 px-3 py-0.5 text-sm dark:border-zinc-700">${release}</span>\n`}  </header>
   <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 lg:flex-row">
     <aside class="lg:w-64 lg:shrink-0">
       <nav aria-label="Pages" class="space-y-1 text-sm lg:sticky lg:top-6">
@@ -142,7 +162,7 @@ ${stylesheet ? '  <link rel="stylesheet" href="docs.css">\n' : ''}</head>
 ${body}
     </main>
   </div>
-  <footer class="border-t border-zinc-200 px-4 py-4 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">Pharos documentation, version v${escapeHtml(version)}</footer>
+  <footer class="border-t border-zinc-200 px-4 py-4 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">Pharos documentation${release === undefined ? '' : `, version ${release}`}</footer>
   <script>
 ${script}  </script>
 </body>

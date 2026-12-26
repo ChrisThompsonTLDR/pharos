@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- The source of site/img/social-card.png (1200 x 630), the image a shared link shows. It is not served.
+     How to render it again: docs/brand.md, "Social card". -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pharos social card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #0b2545; color: #f4f1ea; font-family: system-ui, -apple-system, sans-serif; }
+  .copy { position: absolute; left: 64px; top: 0; width: 500px; height: 630px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 18px; font: 600 46px Charter, Georgia, serif; }
+  .brand img { width: 84px; height: 84px; }
+  h1 { margin-top: 34px; font: 700 66px/1.06 Charter, Georgia, serif; letter-spacing: -0.02em; }
+  p { margin-top: 26px; font-size: 28px; line-height: 1.35; color: #d9d4c6; }
+  .url { color: #f2a900; font-weight: 600; }
+  .shot { position: absolute; left: 610px; top: 72px; width: 1000px; border: 2px solid #2c4a75; border-radius: 12px; box-shadow: 0 24px 60px rgb(0 0 0 / 45%); }
+</style>
+</head>
+<body>
+<div class="copy">
+  <div class="brand"><img src="../public/pharos-mark-dark.svg" alt="">Pharos</div>
+  <h1>Every DBOS<br>workflow, in<br>one view.</h1>
+  <p>A self-hosted web UI for DBOS Transact workflows.</p>
+  <p class="url">pharos.foo</p>
+</div>
+<img class="shot" src="img/workflows-dark-1440.png" alt="">
+</body>
+</html>

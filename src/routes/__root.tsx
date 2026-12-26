@@ -62,6 +62,8 @@ function rangeSearch(search: Record<string, unknown>): RangeSearch {
       : { range: parsed.preset }
 }
 
+const description = 'A self-hosted web UI to see and control DBOS Transact workflows.'
+
 export const Route = createRootRoute({
   validateSearch: rangeSearch,
   beforeLoad: async ({ location }) => {
@@ -81,6 +83,20 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: 'Pharos' },
+      { name: 'description', content: description },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: 'Pharos' },
+      { property: 'og:title', content: 'Pharos' },
+      { property: 'og:description', content: description },
+      { property: 'og:image', content: 'https://pharos.foo/img/social-card.png' },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      {
+        property: 'og:image:alt',
+        content:
+          'The Pharos lighthouse and the line Every DBOS workflow, in one view, next to the workflow list of the app.',
+      },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },

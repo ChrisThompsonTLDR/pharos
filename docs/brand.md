@@ -21,6 +21,17 @@ The mark is a lighthouse with two beams of light. The product name next to it is
 
 These two files in `public/` are the only copy: the app serves them, next to the 32 px favicon and the 180 px Apple touch icon generated from the mark, and the README and the documentation site read them from there. Choose between the two by the reader's color scheme with `<picture>` and `prefers-color-scheme`, as the app header, the README and the documentation site do.
 
+## Social card
+
+`site/img/social-card.png` (1200 x 630) is the image that a link to the site, the documentation or an instance of the app shows when someone shares it. Its source is `site/social-card.html`. After a change, render it again from the root of the repository:
+
+```sh
+chromium --headless --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 \
+  --screenshot=site/img/social-card.png "file://$PWD/site/social-card.html"
+```
+
+The app names the copy on `https://pharos.foo`, because a preview needs a full address. Only the service that makes the preview loads it; the browser of a person who uses the app does not.
+
 ## Colors
 
 | Name | Value | Role |
